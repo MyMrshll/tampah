@@ -189,8 +189,8 @@ export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
       <h2>Masuk</h2>
       <p>Pilih pengguna, lalu masukkan PIN. Berfungsi penuh offline.</p>
       {daftar.map(p => (
-        <button key={p.id} className="baris-pelanggan pengguna-pilih"
-          style={{ outline: dipilih?.id === p.id ? '3px solid var(--primary)' : 'none' }}
+        <button key={p.id}
+          className={'baris-pelanggan pengguna-pilih' + (dipilih?.id === p.id ? ' terpilih' : '')}
           aria-pressed={dipilih?.id === p.id}
           onClick={() => { setDipilih(p); setPin(''); const k = bacaKunci(p.id); setSalah(k.gagal); setTerkunciSampai(k.sampai > Date.now() ? k.sampai : 0); }}>
           <span className="avatar-peran">
@@ -199,7 +199,7 @@ export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
           <span><strong>{p.nama}</strong><br /><small>{p.peran}</small></span>
         </button>))}
       {dipilih && <>
-        <p className="label" style={{ textAlign: 'center' }}>PIN {dipilih.nama}</p>
+        <p className="label label-tengah">PIN {dipilih.nama}</p>
         {terkunciSampai > Date.now()
           ? <Banner jenis="error">Terlalu banyak PIN salah. Coba lagi dalam {sisaKunci} detik.</Banner>
           : salah > 0 && <Banner jenis="error">PIN salah ({salah}×). Coba lagi.</Banner>}

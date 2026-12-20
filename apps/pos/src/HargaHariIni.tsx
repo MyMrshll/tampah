@@ -106,7 +106,7 @@ export default function HargaHariIni() {
     const k = keputusan[p.id];
     const pct = Math.round(((s - a.kemarin) / a.kemarin) * 100);
     return (
-      <article key={p.id} className="tile tile-lebar" style={k ? { outline: '3px solid var(--primary)' } : undefined}>
+      <article key={p.id} className={'tile tile-lebar' + (k ? ' terpilih' : '')}>
         <div className="tile-kepala">
           <strong>{p.ikon} {p.nama}</strong>
           {pct !== 0 && <span className={'lencana ' + (pct > 0 ? 'lencana-naik' : 'lencana-turun')}>
@@ -161,7 +161,7 @@ export default function HargaHariIni() {
           <span className="label terang">Harga Hari Ini</span>
           <strong className="nilai-hero">{berubah.length} komoditas perlu keputusan</strong>
           <span>{naik} disarankan naik · {berubah.length - naik} turun · {tetap.length} tetap</span>
-          <button className="btn-utama" style={{ background: '#fff', color: 'var(--primary)' }}
+          <button className="btn-utama btn-terang"
             onClick={setujuiSemua}>✓ Setujui semua saran sekali ketuk</button>
           <small>Keputusan manual / tetap kemarin tidak ditimpa.</small>
         </article>

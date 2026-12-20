@@ -85,7 +85,7 @@ export default function Shift() {
         onClick={() => setLihatRiwayat(!lihatRiwayat)}>
         {lihatRiwayat ? 'Sembunyikan riwayat shift' : `Riwayat shift (${riwayat.length})`}</button>
       {lihatRiwayat && riwayat.map(s => (
-        <article key={s.id} className="tile riwayat-shift" style={{ marginTop: 12 }}>
+        <article key={s.id} className="tile riwayat-shift">
           <strong>{s.kasir}</strong> · {new Date(s.dibukaPada).toLocaleDateString('id-ID')}
           <p><small>Selisih {rp(s.selisih ?? 0)} · WA owner: {s.statusWa}</small></p>
           <pre>{s.rekapWa}</pre>
@@ -128,7 +128,7 @@ export default function Shift() {
       <label className="label" htmlFor="kas-keterangan">Keterangan</label>
       <input id="kas-keterangan" className="input" placeholder="mis. beli es, ambil owner"
         value={keterangan} onChange={e => setKeterangan(e.target.value)} />
-      <div className="tombol-bayar" style={{ marginTop: 10 }}>
+      <div className="tombol-bayar tombol-gerak-kas">
         <button className="btn-utama" disabled={!(Number(jumlah) > 0)}
           onClick={() => catatGerak('masuk')}>+ Masuk</button>
         <button className="btn-bahaya" disabled={!(Number(jumlah) > 0)}
@@ -141,8 +141,7 @@ export default function Shift() {
       <label className="label" htmlFor="kas-dihitung">Hitung uang tunai di laci (Rp)</label>
       <input id="kas-dihitung" className="input" type="number" inputMode="numeric" value={dihitung}
         onChange={e => setDihitung(e.target.value)} />
-      {dihitung !== '' && <p className="angka">Selisih: <strong style={{
-        color: Number(dihitung) - kasSeharusnya === 0 ? 'var(--primary)' : 'var(--danger)' }}>
+      {dihitung !== '' && <p className="angka">Selisih: <strong className={Number(dihitung) - kasSeharusnya === 0 ? 'selisih-pas' : 'selisih-beda'}>
         {rp(Number(dihitung) - kasSeharusnya)}</strong></p>}
       {!konfirmasiTutup
         ? <button className="btn-utama lebar" disabled={dihitung === ''}

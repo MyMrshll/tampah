@@ -120,7 +120,7 @@ export default function Stok() {
       {batch === null && <p className="memuat-teks">Memuat stok…</p>}
       {batch !== null && perProduk.length === 0 && <p>Belum ada stok. Catat pembelian pertama dari pasar induk.</p>}
       {perProduk.map(({ p, bs, sisa, nilai }) => (
-        <article key={p.id} className="tile" style={{ marginBottom: 12 }}>
+        <article key={p.id} className="tile tile-stok">
           <div className="tile-kepala"><strong>{p.ikon} {p.nama}</strong>
             <strong className="angka">{+sisa.toFixed(2)} {p.satuan}</strong></div>
           <small>Nilai modal {rp(nilai)} · {bs.length} batch (FIFO: tertua keluar dulu)</small>

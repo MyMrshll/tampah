@@ -91,7 +91,7 @@ export default function Kasir({ onKeTab }: { onKeTab: (t: Tab) => void }) {
 
   const elemenToast = toast && (
     <div className="toast" role="status">
-      <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+      <span className="sebaris-ikon">
         <CheckCircle2 size={20} />{toast.teks}
       </span>
       {toast.urungkan && <button onClick={() => { toast.urungkan?.(); setToast(null); }}>
@@ -115,7 +115,7 @@ export default function Kasir({ onKeTab }: { onKeTab: (t: Tab) => void }) {
         placeholder="Ketik nominal diterima" value={dibayar || ''}
         onChange={e => setDibayar(Number(e.target.value))} />
       <span className="label">Kembalian</span>
-      <div className="total-besar" style={{ color: dibayar >= total && total > 0 ? 'var(--primary)' : 'var(--danger-ink)' }}>
+      <div className={'total-besar ' + (dibayar >= total && total > 0 ? 'cukup' : 'kurang')}>
         {rp(Math.max(0, dibayar - total))}</div>
       {dibayar > 0 && dibayar < total &&
         <Banner jenis="peringatan">Uang diterima kurang {rp(total - dibayar)}.</Banner>}
@@ -134,10 +134,10 @@ export default function Kasir({ onKeTab }: { onKeTab: (t: Tab) => void }) {
           <button className="chip" onClick={() => onKeTab('kasbon')}>Ke Kasbon</button></Banner>}
       {daftarPelanggan.map(p => {
         const sisa = p.limit - p.piutang; const lewat = total > sisa;
-        return <button key={p.id} className="baris-pelanggan" disabled={lewat}
+        return <button key={p.id} disabled={lewat}
+          className={'baris-pelanggan' + (pelanggan?.id === p.id ? ' terpilih-kasbon' : '')}
           aria-pressed={pelanggan?.id === p.id}
-          onClick={() => { setPelanggan(p); setKonfirmasiKasbon(false); }}
-          style={{ outline: pelanggan?.id === p.id ? '3px solid var(--accent-kasbon)' : 'none' }}>
+          onClick={() => { setPelanggan(p); setKonfirmasiKasbon(false); }}>
           <span><strong>{p.nama}</strong><br />
             <small>Piutang {rp(p.piutang)} · sisa limit {rp(sisa)}{lewat ? ' · melebihi limit' : ''}</small></span>
         </button>;
@@ -164,7 +164,7 @@ export default function Kasir({ onKeTab }: { onKeTab: (t: Tab) => void }) {
         {galatMuat && <Banner jenis="error">{galatMuat}</Banner>}
         {shift === undefined && <p className="memuat-teks">Memuat shift…</p>}
         {shift === null && (
-          <button className="banner banner-peringatan" style={{ width: '100%', textAlign: 'left' }}
+          <button className="banner banner-peringatan banner-tombol"
             onClick={() => onKeTab('shift')}>
             <span>Shift belum dibuka — pembayaran nonaktif.</span>
             <strong>Buka shift sekarang →</strong>
@@ -207,14 +207,14 @@ export default function Kasir({ onKeTab }: { onKeTab: (t: Tab) => void }) {
 
       <aside className={'keranjang' + (layar === 'keranjang' ? ' terbuka' : '')} aria-label="Keranjang">
         <div className="keranjang-kepala">
-          <strong style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+          <strong className="sebaris-ikon">
             <ShoppingBasket size={20} /> Keranjang</strong>
           <button className="btn-ghost kecil" disabled={!keranjang.length}
             onClick={() => { setParkir([...parkir, keranjang]); setKeranjang([]); setLayar('kasir'); }}>
             Parkir transaksi</button>
         </div>
         <div className="keranjang-isi">
-          {keranjang.length === 0 && <p style={{ opacity: .85 }}>Belum ada item. Ketuk produk untuk menambah.</p>}
+          {keranjang.length === 0 && <p className="keranjang-kosong-teks">Belum ada item. Ketuk produk untuk menambah.</p>}
           {keranjang.map((b, i) => (
             <button key={i} className="baris-keranjang" onClick={() => setEditBaris(i)}
               aria-label={`Ubah ${b.produk.nama}`}>
@@ -228,7 +228,7 @@ export default function Kasir({ onKeTab }: { onKeTab: (t: Tab) => void }) {
           <span className="label">Total bayar</span>
           <div className="total-besar">{rp(total)}</div>
           {!shift && keranjang.length > 0 &&
-            <p style={{ color: '#FDE68A', fontWeight: 600 }}>Buka shift dulu untuk menerima pembayaran.</p>}
+            <p className="peringatan-keranjang">Buka shift dulu untuk menerima pembayaran.</p>}
           <div className="tombol-bayar">
             <button className="btn-tunai" disabled={!keranjang.length || !shift}
               onClick={() => { setDibayar(0); setLayar('tunai'); }}>Tunai</button>
@@ -242,7 +242,7 @@ export default function Kasir({ onKeTab }: { onKeTab: (t: Tab) => void }) {
       <button className={'bar-keranjang' + (keranjang.length ? '' : ' kosong')}
         disabled={!keranjang.length} onClick={() => setLayar('keranjang')}
         aria-label={keranjang.length ? `Buka keranjang, ${keranjang.length} item, total ${rp(total)}` : 'Keranjang kosong'}>
-        <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+        <span className="sebaris-ikon">
           <ShoppingBasket size={20} /> {keranjang.length ? `${keranjang.length} item` : 'Keranjang kosong'}</span>
         <strong>{rp(total)}</strong>
         <span>{keranjang.length ? 'Bayar →' : ''}</span>
@@ -295,7 +295,7 @@ export default function Kasir({ onKeTab }: { onKeTab: (t: Tab) => void }) {
             <div className="total-besar">{rp(barisEdit.subtotal)}</div>
             <button className="btn-utama lebar" onClick={() => setEditBaris(null)}>Selesai</button>
             <button className="btn-bahaya lebar" onClick={() => hapusBaris(editBaris)}>
-              <Trash2 size={18} style={{ verticalAlign: -3 }} /> Hapus item</button>
+              <Trash2 size={18} className="ikon-teks" /> Hapus item</button>
           </div>
         </div>)}
       {elemenToast}

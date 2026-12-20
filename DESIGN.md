@@ -62,12 +62,15 @@ typography:
     fontWeight: 700
     lineHeight: 1.4
 rounded:
+  mikro: 4px
   sm: 12px
   md: 14px
+  banner: 16px
   lg: 18px
   tile: 20px
   sheet: 24px
   pill: 999px
+  lingkaran: 50%
 spacing:
   xs: 4px
   sm: 8px
@@ -180,19 +183,19 @@ components:
     backgroundColor: "{colors.warning-soft}"
     textColor: "{colors.warning-ink}"
     typography: "{typography.body}"
-    rounded: 16px
+    rounded: "{rounded.banner}"
     padding: "{spacing.md}"
   banner-error:
     backgroundColor: "{colors.danger-soft}"
     textColor: "{colors.danger-ink}"
     typography: "{typography.body}"
-    rounded: 16px
+    rounded: "{rounded.banner}"
     padding: "{spacing.md}"
   banner-success:
     backgroundColor: "{colors.primary-soft}"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
-    rounded: 16px
+    rounded: "{rounded.banner}"
     padding: "{spacing.md}"
   nav-active:
     backgroundColor: "{colors.primary-soft}"
@@ -305,10 +308,27 @@ ukuran angka, bukan tumpukan bayangan, border, dan glow.
 
 ## Shapes
 
-Radius punya peran tetap. Tile dan panel keranjang 20px. Kartu produk dan
-bar keranjang 18px. Banner dan baris pelanggan 16px. Tombol dan input 14px.
-Sheet 24px di sudut atas. Chip, badge, dan tombol utama berbentuk pill.
-Jangan menambah nilai radius baru tanpa peran baru.
+Radius punya peran tetap; setiap nilai di `index.css` memetakan ke satu peran
+berikut dan tidak ada nilai lain yang boleh dipakai:
+
+- **4px (`mikro`):** penanda mikro saja — swatch legenda grafik dan ujung
+  indikator navigasi aktif. Bukan untuk kartu atau kontrol.
+- **12px (`sm`):** inset kecil di dalam kartu, mis. blok rekap riwayat shift.
+- **14px (`md`):** tombol dan input — tombol umum termasuk Tunai/Kasbon dan
+  stepper manual harga, kolom isian, item navigasi.
+- **16px (`banner`):** banner, toast, stepper berat, dan kartu daftar
+  (baris pelanggan/pengguna, baris keranjang).
+- **18px (`lg`):** kartu produk, bar keranjang melayang, keypad PIN.
+- **20px (`tile`):** tile bento dan hero, skeleton loading, panel keranjang
+  di layar lebar.
+- **24px (`sheet`):** sheet dari bawah (sudut atas saja di HP, semua sudut
+  saat menjadi dialog tengah di layar lebar).
+- **999px (`pill`):** chip, badge dan lencana, tombol utama dan tombol kunci,
+  batang grafik, gagang sheet.
+- **50% (`lingkaran`):** elemen lingkaran — titik status dan PIN, avatar
+  peran, tombol tutup, panah detail.
+
+Jangan menambah nilai radius baru tanpa peran baru yang tercatat di sini.
 
 ## Components
 

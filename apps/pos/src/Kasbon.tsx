@@ -57,18 +57,17 @@ export default function Kasbon() {
       <div className="tile-kepala">
         <h2>Kasbon pelanggan</h2>
         <button className="btn-utama" onClick={() => setSheetTambah(true)}>
-          <Plus size={18} style={{ verticalAlign: -3 }} /> Pelanggan</button>
+          <Plus size={18} className="ikon-teks" /> Pelanggan</button>
       </div>
       <p>Total piutang berjalan: <strong>{rp(total)}</strong>
-        {terurut.some(p => p.lewat) && <> · <span style={{ color: 'var(--danger-ink)', fontWeight: 700 }}>
+        {terurut.some(p => p.lewat) && <> · <span className="teks-lewat">
           {terurut.filter(p => p.lewat).length} lewat 7 hari</span></>}</p>
       {pesan && <Banner onTutup={() => setPesan('')}>{pesan}</Banner>}
       {daftar === null && <p className="memuat-teks">Memuat pelanggan…</p>}
       {daftar !== null && daftar.length === 0 && <p>Belum ada pelanggan. Ketuk + Pelanggan,
         lalu mereka bisa dipilih saat pembayaran kasbon di kasir.</p>}
       {terurut.map(p => (
-        <article key={p.id} className="tile" style={{ marginBottom: 10,
-          outline: p.lewat ? '2px solid var(--danger)' : undefined }}>
+        <article key={p.id} className={'tile tile-kasbon' + (p.lewat ? ' lewat' : '')}>
           <div className="tile-kepala"><strong>{p.nama}</strong>
             <strong className="angka">{rp(p.piutang)}</strong></div>
           <small>Limit {rp(p.limit)} · sisa limit {rp(Math.max(0, p.limit - p.piutang))}
