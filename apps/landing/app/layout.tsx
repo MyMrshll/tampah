@@ -7,7 +7,7 @@ import "@fontsource/plus-jakarta-sans/800.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://tampah.vercel.app"),
+  metadataBase: new URL("https://tampah-landing.vercel.app"),
   title: "Tampah — POS Kedai Sayur | Harga pagi, kasir rapi",
   description:
     "Tampah adalah POS untuk kedai sayur: kasir offline-first satuan campuran kg/ons/ikat, harga harian dengan acuan pasar, stok FIFO, kasbon, dan rekap shift ke WhatsApp owner.",
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     description: "Harga pagi, kasir rapi. POS offline-first untuk kedai sayur.",
     type: "website",
     locale: "id_ID",
-    images: [{ url: "/icon.svg" }],
+    images: [{ url: "https://tampah.vercel.app/icon-512-v2.png", width: 512, height: 512, alt: "Logo Tampah" }],
   },
   icons: { icon: "/icon.svg" },
 };

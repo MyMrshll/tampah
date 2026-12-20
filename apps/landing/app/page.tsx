@@ -2,7 +2,7 @@ const CTA = "https://tampah.vercel.app";
 
 function MarkT({ size = 40 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 512 512" role="img" aria-label="Logo Tampah">
+    <svg width={size} height={size} viewBox="0 0 512 512" aria-hidden="true" focusable="false">
       <path d="M96 150 Q256 205 416 150 L416 205 Q256 260 96 205 Z" fill="#A3E635" />
       <path d="M150 168 L150 222 M256 182 L256 237 M362 168 L362 222" stroke="#14532D" strokeWidth="14" strokeLinecap="round" opacity="0.35" />
       <path d="M216 245 L296 245 L282 400 Q256 414 230 400 Z" fill="#14532D" />
@@ -33,7 +33,7 @@ const faq = [
   { t: "Perangkat apa yang dibutuhkan?", j: "HP Android atau iOS biasa. Tampah adalah aplikasi web yang bisa dipasang di layar utama, tanpa perlu tablet atau mesin kasir khusus. Timbangan tetap manual seperti sekarang." },
   { t: "Pembayaran apa saja yang diterima?", j: "Saat ini tunai dan kasbon pelanggan. QRIS dan transfer direncanakan menyusul." },
   { t: "Dari mana acuan harga pasarnya?", j: "Dari sumber resmi seperti PIHPS Bank Indonesia dan panel harga pangan, ditambah berita harga pasar lokal. Sumber, wilayah, dan tanggal selalu ditampilkan, dan harga beli terakhir kedaimu tetap acuan utama." },
-  { t: "Berapa biayanya?", j: "Tampah masih tahap pilot bersama kedai pertama di Meulaboh, Aceh. Paket dan harga untuk kedai lain belum ditetapkan — hubungi kami bila kedaimu ingin ikut mencoba." },
+  { t: "Berapa biayanya?", j: "Tampah masih tahap pilot bersama kedai pertama di Meulaboh, Aceh. Paket dan harga untuk kedai lain belum ditetapkan — coba dulu aplikasinya lewat tombol Coba Tampah." },
 ];
 
 export default function Home() {
@@ -130,7 +130,7 @@ export default function Home() {
             </div>
             <div className="tile">
               <h3>Biaya</h3>
-              <p>Belum ada paket berbayar. Selama pilot, hubungi kami untuk ikut mencoba.</p>
+              <p>Belum ada paket berbayar. Selama pilot, kedai berikutnya dibuka bertahap — coba dulu aplikasinya.</p>
             </div>
           </div>
         </section>
