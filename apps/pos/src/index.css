@@ -358,3 +358,20 @@ button.tile { cursor: pointer; font: inherit; }
 .stok-kosong-ikon { font-size: 40px; line-height: 1; flex: 0 0 auto; }
 .susut-terakhir { margin-top: 18px; }
 .susut-terakhir h3 { margin-top: 0; }
+
+/* Full width di layar lebar: konten memakai seluruh ruang di kanan pill
+   navigasi, padding samping 24px; HP tidak berubah. */
+@media (min-width: 900px) {
+  .kepala { padding-left: 24px; padding-right: 24px; }
+  .panel, .panel.stok, .harga { max-width: none; margin: 0; padding-left: 24px; padding-right: 24px; }
+  .kasir { padding: 16px 24px; }
+  .grid-stok { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 1400px) {
+  /* Kartu komoditas Harga 3 per baris; hero melebar mengisi baris atas. */
+  .harga .bento { grid-template-columns: repeat(6, 1fr); }
+  .harga .tile-hero { grid-column: span 4; }
+  .grid-produk { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .kosong-aksi { grid-column: span 5; }
+  .grid-stok { grid-template-columns: repeat(4, 1fr); }
+}
