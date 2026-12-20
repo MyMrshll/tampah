@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpenCheck, Clock3, Home, Lock, Package, ShoppingBasket, Sunrise } from 'lucide-react';
+import { BookOpenCheck, Clock3, FileSpreadsheet, Home, Lock, Package, ShoppingBasket, Sunrise } from 'lucide-react';
 import { db } from './db';
 import Kasir from './Kasir';
 import HargaHariIni from './HargaHariIni';
@@ -7,11 +7,12 @@ import Stok from './Stok';
 import Shift from './Shift';
 import Beranda from './Beranda';
 import Kasbon from './Kasbon';
+import Rekap from './Rekap';
 import { mulaiSinkronOtomatis } from './sinkron';
 import Auth, { type Sesi } from './Auth';
 import { PENANDA_UI } from './ui';
 
-export type Tab = 'kasir' | 'harga' | 'stok' | 'shift' | 'kasbon' | 'beranda';
+export type Tab = 'kasir' | 'harga' | 'stok' | 'shift' | 'kasbon' | 'beranda' | 'rekap';
 
 // Kerangka: header ramping sticky, bottom navigation di HP, rail kiri ≥900px.
 export default function App() {
@@ -49,7 +50,8 @@ export default function App() {
     { id: 'stok', label: 'Stok', Ikon: Package },
     { id: 'shift', label: 'Shift', Ikon: Clock3 },
     { id: 'kasbon', label: 'Kasbon', Ikon: BookOpenCheck },
-    ...(owner ? [{ id: 'beranda' as Tab, label: 'Beranda', Ikon: Home }] : []),
+    ...(owner ? [{ id: 'beranda' as Tab, label: 'Beranda', Ikon: Home },
+      { id: 'rekap' as Tab, label: 'Rekap', Ikon: FileSpreadsheet }] : []),
   ];
   const jamTerakhir = terakhir
     ? new Date(terakhir).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
@@ -89,6 +91,7 @@ export default function App() {
           : tab === 'stok' ? <Stok />
           : tab === 'shift' ? <Shift />
           : tab === 'kasbon' ? <Kasbon />
+          : tab === 'rekap' && owner ? <Rekap />
           : owner ? <Beranda onKeTab={setTab} /> : <Kasir onKeTab={setTab} />}
       </div>
     </main>

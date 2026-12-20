@@ -14,7 +14,8 @@
     "dexie": "^4.0.10",
     "lucide-react": "^0.469.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "write-excel-file": "^4.1.21"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
