@@ -413,3 +413,37 @@ button.tile { cursor: pointer; font: inherit; }
   background: var(--warning-soft); color: #92400E;
   display: inline-flex; align-items: center; justify-content: center; }
 .pelunasan-aksi .btn-kasbon { border-radius: 999px; padding: 0 18px; }
+
+/* Layar Shift bento: ringkasan kas + kartu kas masuk/keluar & tutup shift
+   berdampingan, riwayat sebagai kartu. Merah hanya keluar/selisih. */
+.shift-judul h2 { margin-bottom: 2px; }
+.shift-sub { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+.shift-ringkas { margin: 14px 0; }
+.shift-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px; }
+@media (min-width: 900px) {
+  .shift-grid { grid-template-columns: 1.15fr .85fr; align-items: start; }
+}
+.gerak-riwayat { margin-top: 16px; }
+.gerak-total { font-weight: 700; }
+.gerak-kosong { margin: 10px 2px 2px; color: var(--muted); font-size: 14px; }
+.blok-selisih { display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  border-radius: 16px; padding: 14px 16px; margin: 14px 0 10px; font-weight: 700;
+  background: var(--primary-soft); color: var(--primary); }
+.blok-selisih strong { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+.blok-selisih.kosong { background: var(--bg); color: var(--muted); border: 1px dashed var(--border); }
+.blok-selisih.beda { background: #FEE2E2; color: var(--danger-ink); }
+.kartu-riwayat { min-height: 0; padding: 20px; }
+.kartu-riwayat .kartu-kepala { align-items: center; }
+.tombol-riwayat { margin-left: auto; min-height: 48px; padding: 0 18px; border-radius: 999px; }
+.grid-riwayat { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 12px; }
+@media (min-width: 900px) { .grid-riwayat { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1400px) { .grid-riwayat { grid-template-columns: repeat(3, 1fr); } }
+.grid-riwayat .riwayat-shift { margin-top: 0; min-height: 0; padding: 18px; }
+.riwayat-kepala { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.riwayat-kepala strong { font-size: 16px; }
+.riwayat-kepala small { display: block; color: var(--muted); margin-top: 2px; }
+.lencana-wa { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto;
+  border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700;
+  background: var(--warning-soft); color: var(--warning-ink); }
+.lencana-wa.terkirim { background: var(--primary-soft); color: var(--primary); }
+.lencana-wa.gagal { background: #FEE2E2; color: var(--danger-ink); }
