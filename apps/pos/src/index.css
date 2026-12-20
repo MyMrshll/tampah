@@ -298,15 +298,11 @@ button.tile { cursor: pointer; font: inherit; }
   .auth-tile span { font-size: 13px; line-height: 1.45; color: rgba(255,255,255,.85); }
   .auth-form { padding: 40px 38px; align-self: center; }
 }
-.titik-pin { display: flex; gap: 14px; justify-content: center; margin: 18px 0; }
-.titik-pin span { width: 16px; height: 16px; border-radius: 50%;
-  border: 2px solid var(--primary); background: transparent; }
-.titik-pin span.isi { background: var(--primary); }
-.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 320px; margin: 0 auto; }
-.keypad button { min-height: 64px; font-size: 24px; font-weight: 800; border-radius: 18px;
-  background: var(--surface); border: 1px solid var(--border); color: var(--ink);
-  display: flex; align-items: center; justify-content: center; }
-.keypad button.kosong-tombol { background: transparent; border: 0; }
+.kolom-password { position: relative; }
+.kolom-password .input { padding-right: 56px; min-height: 52px; }
+.tombol-lihat { position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: 48px; height: 48px; border: 0; background: transparent; color: var(--muted);
+  display: flex; align-items: center; justify-content: center; border-radius: 12px; }
 .pengguna-pilih { display: flex; align-items: center; gap: 12px; }
 .avatar-peran { width: 44px; height: 44px; border-radius: 50%; background: var(--primary-soft);
   color: var(--primary); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }

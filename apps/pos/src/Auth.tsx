@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Crown, Delete, NotebookText, ShoppingBasket, Sunrise, WifiOff } from 'lucide-react';
+import { Crown, Eye, EyeOff, NotebookText, ShoppingBasket, Sunrise, WifiOff } from 'lucide-react';
 import { db, type Pengguna } from './db';
 import { Banner, Skeleton } from './ui';
 
@@ -55,30 +55,23 @@ async function buatPengguna(nama: string, peran: 'owner' | 'kasir', pin: string)
   return p;
 }
 
-function Keypad({ pin, setPin, onSelesai }: {
-  pin: string; setPin: (p: string) => void; onSelesai: () => void;
+function KolomPassword({ id, label, nilai, setNilai, autoComplete, onEnter }: {
+  id: string; label: string; nilai: string; setNilai: (v: string) => void;
+  autoComplete: string; onEnter?: () => void;
 }) {
-  const tekan = (d: string) => { if (pin.length < 8) setPin(pin + d); };
+  const [lihat, setLihat] = useState(false);
   return (
     <>
-      <div className="titik-pin" aria-label={`PIN terisi ${pin.length} angka`}>
-        {Array.from({ length: Math.max(4, pin.length) }, (_, i) => (
-          <span key={i} className={i < pin.length ? 'isi' : ''} />
-        ))}
-      </div>
-      <div className="keypad">
-        {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(d => (
-          <button key={d} onClick={() => tekan(d)} aria-label={`Angka ${d}`}>{d}</button>
-        ))}
-        <button className="kosong-tombol" aria-hidden="true" tabIndex={-1} />
-        <button onClick={() => tekan('0')} aria-label="Angka 0">0</button>
-        <button onClick={() => setPin(pin.slice(0, -1))} aria-label="Hapus angka terakhir">
-          <Delete size={26} />
+      <label className="label" htmlFor={id}>{label}</label>
+      <div className="kolom-password">
+        <input id={id} className="input" type={lihat ? 'text' : 'password'} value={nilai}
+          autoComplete={autoComplete} onChange={e => setNilai(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Enter' && onEnter) onEnter(); }} />
+        <button type="button" className="tombol-lihat" aria-label={lihat ? 'Sembunyikan password' : 'Lihat password'}
+          aria-pressed={lihat} onClick={() => setLihat(!lihat)}>
+          {lihat ? <EyeOff size={22} /> : <Eye size={22} />}
         </button>
       </div>
-      <button className="btn-utama lebar" disabled={pin.length < 4} onClick={onSelesai}>
-        Masuk
-      </button>
     </>
   );
 }
@@ -143,7 +136,7 @@ export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
   const [daftar, setDaftar] = useState<Pengguna[] | null>(null);
   const [galat, setGalat] = useState('');
   const [dipilih, setDipilih] = useState<Pengguna | null>(null);
-  const [pin, setPin] = useState('');
+  const [password, setPassword] = useState('');
   const [salah, setSalah] = useState(0);
   const [terkunciSampai, setTerkunciSampai] = useState(0);
   const [sisaKunci, setSisaKunci] = useState(0);
@@ -157,11 +150,15 @@ export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
     return () => clearInterval(id);
   }, [terkunciSampai]);
   const [namaOwner, setNamaOwner] = useState('');
-  const [pinOwner, setPinOwner] = useState('');
-  const [pinOwnerUlang, setPinOwnerUlang] = useState('');
+  const [passwordOwner, setPasswordOwner] = useState('');
+  const [passwordOwnerUlang, setPasswordOwnerUlang] = useState('');
   const [denganKasir, setDenganKasir] = useState(false);
   const [namaKasir, setNamaKasir] = useState('');
-  const [pinKasir, setPinKasir] = useState('');
+  const [passwordKasir, setPasswordKasir] = useState('');
+  const [passwordKasirUlang, setPasswordKasirUlang] = useState('');
+  const [gantiUntuk, setGantiUntuk] = useState<Pengguna | null>(null);
+  const [passwordBaru, setPasswordBaru] = useState('');
+  const [passwordBaruUlang, setPasswordBaruUlang] = useState('');
 
   function muat() {
     setGalat('');
@@ -171,16 +168,18 @@ export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
   useEffect(muat, []);
 
   async function setup() {
-    if (!namaOwner.trim() || pinOwner.length < 4 || pinOwner !== pinOwnerUlang) return;
-    const owner = await buatPengguna(namaOwner.trim(), 'owner', pinOwner);
-    if (denganKasir && namaKasir.trim() && pinKasir.length >= 4)
-      await buatPengguna(namaKasir.trim(), 'kasir', pinKasir);
+    if (!namaOwner.trim() || passwordOwner.length < 6 || passwordOwner !== passwordOwnerUlang) return;
+    const owner = await buatPengguna(namaOwner.trim(), 'owner', passwordOwner);
+    if (denganKasir && namaKasir.trim() && passwordKasir.length >= 6 && passwordKasir === passwordKasirUlang)
+      await buatPengguna(namaKasir.trim(), 'kasir', passwordKasir);
     onMasuk({ id: owner.id, nama: owner.nama, peran: 'owner' });
   }
   async function masuk() {
     if (!dipilih || Date.now() < terkunciSampai) return;
-    if (await verifikasiPin(pin, dipilih)) {
+    if (await verifikasiPin(password, dipilih)) {
       tulisKunci(dipilih.id, { gagal: 0, sampai: 0 });
+      // PIN lama (angka pendek) tetap bisa masuk; tawarkan ganti password.
+      if (/^\d{4,8}$/.test(password)) { setGantiUntuk(dipilih); setPassword(''); return; }
       onMasuk({ id: dipilih.id, nama: dipilih.nama, peran: dipilih.peran });
     } else {
       const k = bacaKunci(dipilih.id);
@@ -191,7 +190,7 @@ export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
         setTerkunciSampai(k.sampai); setSisaKunci(detik);
       }
       tulisKunci(dipilih.id, k);
-      setSalah(k.gagal); setPin('');
+      setSalah(k.gagal); setPassword('');
     }
   }
 
@@ -206,19 +205,19 @@ export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
   if (daftar.length === 0) return (
     <Kerangka>
       <h2>Selamat datang</h2>
-      <p>Buat akun owner dulu. PIN dipakai masuk offline di perangkat ini —
+      <p>Buat akun owner dulu. Password dipakai masuk offline di perangkat ini —
         kasir tidak bisa membuka Harga Hari Ini dan laporan owner.</p>
       <label className="label" htmlFor="nama-owner">Nama owner</label>
       <input id="nama-owner" className="input" value={namaOwner}
         onChange={e => setNamaOwner(e.target.value)} autoComplete="name" />
-      <label className="label" htmlFor="pin-owner">PIN owner (min. 4 angka)</label>
-      <input id="pin-owner" className="input" type="password" inputMode="numeric" value={pinOwner}
-        onChange={e => setPinOwner(e.target.value.replace(/\D/g, ''))} />
-      <label className="label" htmlFor="pin-owner-ulang">Ulangi PIN owner</label>
-      <input id="pin-owner-ulang" className="input" type="password" inputMode="numeric"
-        value={pinOwnerUlang} onChange={e => setPinOwnerUlang(e.target.value.replace(/\D/g, ''))} />
-      {pinOwnerUlang && pinOwner !== pinOwnerUlang &&
-        <Banner jenis="error">PIN tidak sama. Periksa lagi.</Banner>}
+      <KolomPassword id="password-owner" label="Password owner (min. 6 karakter)"
+        nilai={passwordOwner} setNilai={setPasswordOwner} autoComplete="new-password" />
+      <KolomPassword id="password-owner-ulang" label="Ulangi password owner"
+        nilai={passwordOwnerUlang} setNilai={setPasswordOwnerUlang} autoComplete="new-password" />
+      {passwordOwner && passwordOwner.length < 6 &&
+        <Banner jenis="error">Password owner minimal 6 karakter.</Banner>}
+      {passwordOwnerUlang && passwordOwner !== passwordOwnerUlang &&
+        <Banner jenis="error">Password tidak sama. Periksa lagi.</Banner>}
       {!denganKasir
         ? <button className="btn-ghost lebar" onClick={() => setDenganKasir(true)}>
             + Tambah kasir sekarang (opsional)</button>
@@ -227,37 +226,69 @@ export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
             <label className="label" htmlFor="nama-kasir">Nama kasir</label>
             <input id="nama-kasir" className="input" value={namaKasir}
               onChange={e => setNamaKasir(e.target.value)} />
-            <label className="label" htmlFor="pin-kasir">PIN kasir (min. 4 angka)</label>
-            <input id="pin-kasir" className="input" type="password" inputMode="numeric" value={pinKasir}
-              onChange={e => setPinKasir(e.target.value.replace(/\D/g, ''))} />
+            <KolomPassword id="password-kasir" label="Password kasir (min. 6 karakter)"
+              nilai={passwordKasir} setNilai={setPasswordKasir} autoComplete="new-password" />
+            <KolomPassword id="password-kasir-ulang" label="Ulangi password kasir"
+              nilai={passwordKasirUlang} setNilai={setPasswordKasirUlang} autoComplete="new-password" />
+            {passwordKasir && passwordKasir.length < 6 &&
+              <Banner jenis="error">Password kasir minimal 6 karakter.</Banner>}
+            {passwordKasirUlang && passwordKasir !== passwordKasirUlang &&
+              <Banner jenis="error">Password kasir tidak sama. Periksa lagi.</Banner>}
             <button className="btn-ghost lebar" onClick={() => setDenganKasir(false)}>
               Lewati kasir, tambah nanti</button>
           </>}
       <button className="btn-utama lebar"
-        disabled={!namaOwner.trim() || pinOwner.length < 4 || pinOwner !== pinOwnerUlang}
+        disabled={!namaOwner.trim() || passwordOwner.length < 6 || passwordOwner !== passwordOwnerUlang || (denganKasir && !!namaKasir.trim() && (passwordKasir.length < 6 || passwordKasir !== passwordKasirUlang))}
         onClick={setup}>Buat akun &amp; masuk</button>
+    </Kerangka>);
+
+  if (gantiUntuk) return (
+    <Kerangka>
+      <h2>Ganti PIN jadi password?</h2>
+      <p>Kamu masuk dengan PIN lama. Sekarang login memakai password per pengguna —
+        buat password baru minimal 6 karakter agar lebih aman, atau lewati dan tetap
+        pakai PIN lama sebagai password.</p>
+      <KolomPassword id="password-baru" label="Password baru (min. 6 karakter)"
+        nilai={passwordBaru} setNilai={setPasswordBaru} autoComplete="new-password" />
+      <KolomPassword id="password-baru-ulang" label="Ulangi password baru"
+        nilai={passwordBaruUlang} setNilai={setPasswordBaruUlang} autoComplete="new-password" />
+      {passwordBaru && passwordBaru.length < 6 &&
+        <Banner jenis="error">Password minimal 6 karakter.</Banner>}
+      {passwordBaruUlang && passwordBaru !== passwordBaruUlang &&
+        <Banner jenis="error">Password tidak sama. Periksa lagi.</Banner>}
+      <button className="btn-utama lebar"
+        disabled={passwordBaru.length < 6 || passwordBaru !== passwordBaruUlang}
+        onClick={async () => {
+          await db.pengguna.update(gantiUntuk.id, { hashPin: await hashPinBaru(passwordBaru) });
+          onMasuk({ id: gantiUntuk.id, nama: gantiUntuk.nama, peran: gantiUntuk.peran });
+        }}>Simpan password &amp; masuk</button>
+      <button className="btn-ghost lebar"
+        onClick={() => onMasuk({ id: gantiUntuk.id, nama: gantiUntuk.nama, peran: gantiUntuk.peran })}>
+        Lewati, tetap pakai PIN lama</button>
     </Kerangka>);
 
   return (
     <Kerangka>
       <h2>Masuk</h2>
-      <p>Pilih pengguna, lalu masukkan PIN. Berfungsi penuh offline.</p>
+      <p>Pilih pengguna, lalu masukkan password. Berfungsi penuh offline.</p>
       {daftar.map(p => (
         <button key={p.id}
           className={'baris-pelanggan pengguna-pilih' + (dipilih?.id === p.id ? ' terpilih' : '')}
           aria-pressed={dipilih?.id === p.id}
-          onClick={() => { setDipilih(p); setPin(''); const k = bacaKunci(p.id); setSalah(k.gagal); setTerkunciSampai(k.sampai > Date.now() ? k.sampai : 0); }}>
+          onClick={() => { setDipilih(p); setPassword(''); const k = bacaKunci(p.id); setSalah(k.gagal); setTerkunciSampai(k.sampai > Date.now() ? k.sampai : 0); }}>
           <span className="avatar-peran">
             {p.peran === 'owner' ? <Crown size={22} /> : <ShoppingBasket size={22} />}
           </span>
           <span><strong>{p.nama}</strong><br /><small>{p.peran}</small></span>
         </button>))}
       {dipilih && <>
-        <p className="label label-tengah">PIN {dipilih.nama}</p>
         {terkunciSampai > Date.now()
-          ? <Banner jenis="error">Terlalu banyak PIN salah. Coba lagi dalam {sisaKunci} detik.</Banner>
-          : salah > 0 && <Banner jenis="error">PIN salah ({salah}×). Coba lagi.</Banner>}
-        <Keypad pin={pin} setPin={setPin} onSelesai={masuk} />
+          ? <Banner jenis="error">Terlalu banyak password salah. Coba lagi dalam {sisaKunci} detik.</Banner>
+          : salah > 0 && <Banner jenis="error">Password salah ({salah}×). Coba lagi.</Banner>}
+        <KolomPassword id="password-masuk" label={`Password ${dipilih.nama}`}
+          nilai={password} setNilai={setPassword} autoComplete="current-password" onEnter={masuk} />
+        <button className="btn-utama lebar" disabled={!password || terkunciSampai > Date.now()}
+          onClick={masuk}>Masuk</button>
       </>}
     </Kerangka>);
 }
