@@ -317,3 +317,44 @@ button.tile { cursor: pointer; font: inherit; }
 }
 
 .logo-mark { width: 26px; height: 26px; }
+
+/* Layar Stok bento: ringkasan + kartu pembelian/susut + stok sekarang. */
+.panel.stok { max-width: 1100px; }
+.stok-judul h2 { margin-bottom: 2px; }
+.stok-sub { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+.stok-ringkas { margin: 14px 0; }
+.stok-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 14px; }
+@media (min-width: 900px) {
+  .stok-grid { grid-template-columns: 1.15fr .85fr; align-items: start; }
+}
+.tile.kartu-form { min-height: 0; padding: 20px; }
+.kartu-kepala { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
+.kartu-kepala h3 { margin: 2px 0 2px; }
+.kartu-ikon { width: 48px; height: 48px; flex: 0 0 auto; border-radius: 16px;
+  background: var(--primary-soft); color: var(--primary);
+  display: inline-flex; align-items: center; justify-content: center; }
+.kartu-ikon.ikon-susut { background: #FEE2E2; color: var(--danger-ink); }
+.form-dua { display: grid; grid-template-columns: 1fr; gap: 0 12px; }
+@media (min-width: 560px) { .form-dua { grid-template-columns: 1fr 1fr; } }
+.total-belanja { display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  background: var(--primary-soft); color: var(--primary); border-radius: 16px;
+  padding: 14px 16px; margin: 14px 0 2px; font-weight: 700; }
+.total-belanja strong { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+.total-belanja.kosong { background: var(--bg); color: var(--muted); border: 1px dashed var(--border); }
+.komoditas-terpilih { background: var(--bg); border: 1px solid var(--border); border-radius: 16px;
+  padding: 12px 16px; margin: 10px 0 2px; font-weight: 800; font-size: 16px; }
+.komoditas-terpilih small { font-weight: 600; }
+.grid-stok { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 12px; }
+@media (min-width: 900px) { .grid-stok { grid-template-columns: 1fr 1fr; } }
+.grid-stok .tile-stok { margin-bottom: 0; }
+.stok-emoji { font-size: 20px; vertical-align: -3px; }
+.baris-batch .baris-audit { border-bottom: 0; padding-bottom: 4px; }
+.bar-sisa { height: 8px; border-radius: 999px; background: #EFE9DA; overflow: hidden; margin: 2px 2px 10px; }
+.bar-sisa i { display: block; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), #16A34A); }
+.stok-kosong { display: flex; align-items: center; gap: 16px; background: var(--bg);
+  border: 1px dashed var(--border); border-radius: 20px; padding: 20px; margin-top: 12px; }
+.stok-kosong p { margin: 0; }
+.stok-kosong-ikon { font-size: 40px; line-height: 1; flex: 0 0 auto; }
+.susut-terakhir { margin-top: 18px; }
+.susut-terakhir h3 { margin-top: 0; }
