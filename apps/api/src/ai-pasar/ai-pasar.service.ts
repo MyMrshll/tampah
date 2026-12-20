@@ -3,6 +3,7 @@ import { SUMBER_BERITA, SUMBER_RESMI, JADWAL_WIB } from './sumber';
 import { ekstrakGroq } from './groq';
 import { teksDariHtml, validasi } from './validasi';
 import type { HargaPasar, HasilFetch } from './tipe';
+import { fetchBeritaAman } from '../keamanan/ssrf';
 
 /**
  * Pipeline AI Pasar: fetch terjadwal -> ekstraksi Groq (sumber tak terstruktur)
@@ -58,7 +59,7 @@ export class AiPasarService implements OnModuleInit {
         hasil.sumber.push({ nama: s.nama, status: 'ok', jumlah: harga.length });
       } catch (e) {
         hasil.sumber.push({ nama: s.nama, status: 'gagal', jumlah: 0,
-          catatan: e instanceof Error ? e.message : String(e) });
+          catatan: 'fetch/ekstraksi gagal (detail di log server)' }); this.log.error(e instanceof Error ? e.message : 'fetch gagal');
       }
     }
     for (const s of SUMBER_RESMI)
@@ -70,9 +71,7 @@ export class AiPasarService implements OnModuleInit {
   }
 
   async fetchBerita(url: string, nama: string, wilayah: string): Promise<HargaPasar[]> {
-    const res = await fetch(url, { headers: { 'User-Agent': 'Tampah-AI-Pasar/0.1' } });
-    if (!res.ok) throw new Error(`Fetch ${res.status} dari ${url}`);
-    const teks = teksDariHtml(await res.text());
+    const teks = teksDariHtml(await fetchBeritaAman(url));
     const eks = await ekstrakGroq(teks);
     return validasi(eks.item, {
       sumber: nama, urlSumber: url, wilayah: eks.wilayah ?? wilayah,
@@ -89,7 +88,7 @@ export class AiPasarService implements OnModuleInit {
       komoditas: h.komoditas, harga: h.harga, satuan: h.satuan, wilayah: h.wilayah,
       sumber: h.sumber, tanggal_data: h.tanggalData, diambil_pada: h.diambilPada,
     }));
-    const res = await fetch(`${url}/rest/v1/harga_pasar`, {
+    const res = await fetch(`${url}/rest/v1/harga_pasar`, { signal: AbortSignal.timeout(8000),
       method: 'POST',
       headers: { apikey: kunci, Authorization: `Bearer ${kunci}`,
         'Content-Type': 'application/json', Prefer: 'return=minimal' },

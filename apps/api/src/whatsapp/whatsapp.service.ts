@@ -39,7 +39,7 @@ export class WhatsappService {
     item.percobaan++;
     try {
       const res = await fetch(
-        `https://graph.facebook.com/v21.0/${WHATSAPP_PHONE_ID}/messages`, {
+        `https://graph.facebook.com/v21.0/${WHATSAPP_PHONE_ID}/messages`, { signal: AbortSignal.timeout(10000),
           method: 'POST',
           headers: { Authorization: `Bearer ${WHATSAPP_TOKEN}`,
             'Content-Type': 'application/json' },
@@ -50,7 +50,7 @@ export class WhatsappService {
       item.status = 'terkirim'; item.catatan = undefined;
     } catch (e) {
       item.status = item.percobaan >= 5 ? 'gagal' : 'menunggu';
-      item.catatan = e instanceof Error ? e.message : String(e);
+      item.catatan = 'Pengiriman WhatsApp gagal, akan dicoba lagi';
       this.log.warn(`Rekap ${item.shiftId}: ${item.catatan}`);
     }
   }

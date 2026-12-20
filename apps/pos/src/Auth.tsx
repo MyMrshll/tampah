@@ -5,15 +5,51 @@ import { Banner, Skeleton } from './ui';
 
 export interface Sesi { id: string; nama: string; peran: 'owner' | 'kasir' }
 
-async function hashPin(pin: string, garam: string) {
-  const data = new TextEncoder().encode(`${garam}:${pin}`);
-  const buf = await crypto.subtle.digest('SHA-256', data);
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+// PIN: PBKDF2-HMAC-SHA256 210.000 iterasi, garam acak 16 byte.
+// Format hashPin: pbkdf2$<iterasi>$<garamHex>$<hashHex>.
+// Hash lama SHA-256+salt tetap bisa masuk sekali lalu dimigrasi otomatis.
+const ITERASI = 210000;
+const keHex = (b: Uint8Array) => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+const dariHex = (h: string) => new Uint8Array(h.match(/.{2}/g)!.map(x => parseInt(x, 16)));
+async function pbkdf2(pin: string, garam: Uint8Array, iterasi: number) {
+  const kunci = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+  const bit = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', hash: 'SHA-256', salt: garam as BufferSource, iterations: iterasi }, kunci, 256);
+  return keHex(new Uint8Array(bit));
 }
+async function hashPinBaru(pin: string) {
+  const garam = crypto.getRandomValues(new Uint8Array(16));
+  return `pbkdf2$${ITERASI}$${keHex(garam)}$${await pbkdf2(pin, garam, ITERASI)}`;
+}
+function samaAman(a: string, b: string) {
+  if (a.length !== b.length) return false;
+  let beda = 0;
+  for (let i = 0; i < a.length; i++) beda |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return beda === 0;
+}
+async function verifikasiPin(pin: string, p: Pengguna): Promise<boolean> {
+  if (p.hashPin.startsWith('pbkdf2$')) {
+    const [, iter, garamHex, hash] = p.hashPin.split('$');
+    return samaAman(await pbkdf2(pin, dariHex(garamHex), Number(iter)), hash);
+  }
+  const data = new TextEncoder().encode(`${p.garam}:${pin}`);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  const lama = keHex(new Uint8Array(buf));
+  if (!samaAman(lama, p.hashPin)) return false;
+  await db.pengguna.update(p.id, { hashPin: await hashPinBaru(pin) }); // migrasi
+  return true;
+}
+// Lockout lokal per pengguna: 5× salah -> kunci 30 dtk, berlipat maks 15 mnt.
+interface Kunci { gagal: number; sampai: number }
+const bacaKunci = (id: string): Kunci => {
+  try { return JSON.parse(localStorage.getItem(`tampah-kunci-${id}`) ?? '{"gagal":0,"sampai":0}'); }
+  catch { return { gagal: 0, sampai: 0 }; }
+};
+const tulisKunci = (id: string, k: Kunci) =>
+  localStorage.setItem(`tampah-kunci-${id}`, JSON.stringify(k));
 async function buatPengguna(nama: string, peran: 'owner' | 'kasir', pin: string) {
-  const garam = crypto.randomUUID();
-  const p: Pengguna = { id: crypto.randomUUID(), nama, peran, garam,
-    hashPin: await hashPin(pin, garam), dibuatPada: new Date().toISOString() };
+  const p: Pengguna = { id: crypto.randomUUID(), nama, peran, garam: '',
+    hashPin: await hashPinBaru(pin), dibuatPada: new Date().toISOString() };
   await db.pengguna.add(p);
   return p;
 }
@@ -52,6 +88,17 @@ export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
   const [dipilih, setDipilih] = useState<Pengguna | null>(null);
   const [pin, setPin] = useState('');
   const [salah, setSalah] = useState(0);
+  const [terkunciSampai, setTerkunciSampai] = useState(0);
+  const [sisaKunci, setSisaKunci] = useState(0);
+  useEffect(() => {
+    if (!terkunciSampai) return;
+    const id = setInterval(() => {
+      const sisa = Math.ceil((terkunciSampai - Date.now()) / 1000);
+      setSisaKunci(Math.max(0, sisa));
+      if (sisa <= 0) { setTerkunciSampai(0); clearInterval(id); }
+    }, 500);
+    return () => clearInterval(id);
+  }, [terkunciSampai]);
   const [namaOwner, setNamaOwner] = useState('');
   const [pinOwner, setPinOwner] = useState('');
   const [pinOwnerUlang, setPinOwnerUlang] = useState('');
@@ -74,10 +121,21 @@ export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
     onMasuk({ id: owner.id, nama: owner.nama, peran: 'owner' });
   }
   async function masuk() {
-    if (!dipilih) return;
-    if (await hashPin(pin, dipilih.garam) === dipilih.hashPin)
+    if (!dipilih || Date.now() < terkunciSampai) return;
+    if (await verifikasiPin(pin, dipilih)) {
+      tulisKunci(dipilih.id, { gagal: 0, sampai: 0 });
       onMasuk({ id: dipilih.id, nama: dipilih.nama, peran: dipilih.peran });
-    else { setSalah(s => s + 1); setPin(''); }
+    } else {
+      const k = bacaKunci(dipilih.id);
+      k.gagal += 1;
+      if (k.gagal >= 5) {
+        const detik = Math.min(900, 30 * 2 ** Math.floor((k.gagal - 5) / 5));
+        k.sampai = Date.now() + detik * 1000;
+        setTerkunciSampai(k.sampai); setSisaKunci(detik);
+      }
+      tulisKunci(dipilih.id, k);
+      setSalah(k.gagal); setPin('');
+    }
   }
 
   if (daftar === null) return (
@@ -134,7 +192,7 @@ export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
         <button key={p.id} className="baris-pelanggan pengguna-pilih"
           style={{ outline: dipilih?.id === p.id ? '3px solid var(--primary)' : 'none' }}
           aria-pressed={dipilih?.id === p.id}
-          onClick={() => { setDipilih(p); setPin(''); setSalah(0); }}>
+          onClick={() => { setDipilih(p); setPin(''); const k = bacaKunci(p.id); setSalah(k.gagal); setTerkunciSampai(k.sampai > Date.now() ? k.sampai : 0); }}>
           <span className="avatar-peran">
             {p.peran === 'owner' ? <Crown size={22} /> : <ShoppingBasket size={22} />}
           </span>
@@ -142,7 +200,9 @@ export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
         </button>))}
       {dipilih && <>
         <p className="label" style={{ textAlign: 'center' }}>PIN {dipilih.nama}</p>
-        {salah > 0 && <Banner jenis="error">PIN salah ({salah}×). Coba lagi.</Banner>}
+        {terkunciSampai > Date.now()
+          ? <Banner jenis="error">Terlalu banyak PIN salah. Coba lagi dalam {sisaKunci} detik.</Banner>
+          : salah > 0 && <Banner jenis="error">PIN salah ({salah}×). Coba lagi.</Banner>}
         <Keypad pin={pin} setPin={setPin} onSelesai={masuk} />
       </>}
     </section>);

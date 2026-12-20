@@ -12,9 +12,9 @@ export async function ekstrakGroq(teks: string): Promise<{
   item: Record<string, unknown>[];
 }> {
   const kunci = process.env.GROQ_API_KEY;
-  if (!kunci) throw new Error('GROQ_API_KEY belum diatur di server');
+  if (!kunci) throw new Error('Ekstraksi belum terkonfigurasi di server');
   const model = process.env.GROQ_MODEL ?? 'openai/gpt-oss-20b';
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', { signal: AbortSignal.timeout(30000),
     method: 'POST',
     headers: {
       Authorization: `Bearer ${kunci}`,
@@ -30,9 +30,10 @@ export async function ekstrakGroq(teks: string): Promise<{
       ],
     }),
   });
-  if (!res.ok) throw new Error(`Groq ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) throw new Error(`Groq ${res.status}`);
   const data = (await res.json()) as { choices: { message: { content: string } }[] };
   const parsed = JSON.parse(data.choices[0].message.content);
+  if (!parsed || typeof parsed !== 'object') throw new Error('Keluaran ekstraksi tidak sah');
   return { pasar: parsed.pasar, wilayah: parsed.wilayah, tanggal: parsed.tanggal,
            item: Array.isArray(parsed.item) ? parsed.item : [] };
 }

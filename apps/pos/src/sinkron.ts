@@ -11,8 +11,11 @@ export async function sinkronkan(): Promise<{ terkirim: number; sisa: number }> 
   try {
     const operasi = await db.outbox.orderBy('urutanPerangkat').limit(100).toArray();
     if (!operasi.length) return { terkirim: 0, sisa: 0 };
+    const token = localStorage.getItem('tampah-token-perangkat');
     const res = await fetch(`${API}/sinkron/operasi`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json',
+        ...(token ? { 'X-Tampah-Token': token } : {}) },
       body: JSON.stringify({ operasi }),
     });
     if (!res.ok) throw new Error(`API ${res.status}`);
