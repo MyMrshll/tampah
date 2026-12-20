@@ -1,0 +1,18 @@
+{
+  "name": "tampah",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:pos": "npm run dev -w @tampah/pos",
+    "dev:api": "npm run start:dev -w @tampah/api",
+    "build": "npm run build -w @tampah/shared && npm run build -w @tampah/api && npm run build -w @tampah/pos",
+    "typecheck": "npm run typecheck -w @tampah/pos && npm run typecheck -w @tampah/api"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,20 @@
+# Konfigurasi Supabase CLI untuk Tampah (lokal + referensi project cloud)
+project_id = "uumdmyxmyglnkocbubaf"
+
+[api]
+port = 54321
+schemas = ["public", "graphql_public"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+site_url = "http://localhost:5173"
+enable_signup = true
+
+# Project cloud yang akan dibuat:
+# - Nama: tampah
+# - Region: Southeast Asia (Singapore) ap-southeast-1 — terdekat dari Aceh
+# - Plan: Free untuk development; Pro sebelum kedai nyata bergantung padanya
