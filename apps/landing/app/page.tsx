@@ -74,14 +74,6 @@ export default function Home() {
               <p className="angka">kg · ons · ikat</p>
               <p className="ket">Satuan campuran dalam satu transaksi</p>
             </div>
-            <div className="tile tile-soft">
-              <p className="angka">Offline-first</p>
-              <p className="ket">Kasir jalan terus, sinkron menyusul</p>
-            </div>
-            <div className="tile lebar2">
-              <p className="angka">Rekap shift ke WhatsApp owner</p>
-              <p className="ket">Omzet, kas, kasbon, dan selisih — tanpa menunggu laporan manual</p>
-            </div>
           </div>
         </section>
 
