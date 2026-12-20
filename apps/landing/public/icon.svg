@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Palang T = bibir tampah (anyaman), melengkung dangkal -->
+  <path d="M96 150 Q256 205 416 150 L416 205 Q256 260 96 205 Z" fill="#A3E635"/>
+  <!-- Anyaman pada bibir -->
+  <path d="M150 168 L150 222 M256 182 L256 237 M362 168 L362 222" stroke="#14532D" stroke-width="14" stroke-linecap="round" opacity="0.35"/>
+  <!-- Batang T = kaki tampah -->
+  <path d="M216 245 L296 245 L282 400 Q256 414 230 400 Z" fill="#14532D"/>
+  <!-- Daun di titik temu -->
+  <path d="M256 245 C256 200 285 175 325 172 C322 212 298 240 256 245 Z" fill="#F59E0B"/>
+</svg>
