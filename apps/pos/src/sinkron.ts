@@ -1,6 +1,6 @@
 import { db } from './db';
 
-const API = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+const API = import.meta.env.VITE_API_URL ?? 'https://tampah-api.vercel.app';
 let berjalan = false;
 
 /** Dorong outbox ke NestJS. Hanya operasi yang diakui server (diterima atau
