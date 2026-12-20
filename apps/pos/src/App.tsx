@@ -58,7 +58,7 @@ export default function App() {
   return (
     <main className="kerangka" data-ui={PENANDA_UI}>
       <header className="kepala">
-        <span className="logo">Tampah<i>.</i></span>
+        <span className="logo"><img src="/icon.svg" alt="" className="logo-mark" />Tampah<i>.</i></span>
         <div className="status-sinkron">
           <span className={'titik ' + (online ? 'online' : 'offline')} aria-hidden="true" />
           <span>

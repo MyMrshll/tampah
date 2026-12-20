@@ -140,7 +140,7 @@ export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
 
   if (daftar === null) return (
     <section className="auth">
-      <div className="logo-besar">Tampah<i>.</i></div>
+      <div className="logo-besar"><img src="/icon.svg" alt="" className="logo-mark-besar" />Tampah<i>.</i></div>
       <p className="memuat-teks">Memuat pengguna…</p>
       <Skeleton jumlah={2} />
       {galat && <Banner jenis="error">{galat}
@@ -149,7 +149,7 @@ export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
 
   if (daftar.length === 0) return (
     <section className="auth">
-      <div className="logo-besar">Tampah<i>.</i></div>
+      <div className="logo-besar"><img src="/icon.svg" alt="" className="logo-mark-besar" />Tampah<i>.</i></div>
       <h2>Selamat datang</h2>
       <p>Buat akun owner dulu. PIN dipakai masuk offline di perangkat ini —
         kasir tidak bisa membuka Harga Hari Ini dan laporan owner.</p>
@@ -185,7 +185,7 @@ export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
 
   return (
     <section className="auth">
-      <div className="logo-besar">Tampah<i>.</i></div>
+      <div className="logo-besar"><img src="/icon.svg" alt="" className="logo-mark-besar" />Tampah<i>.</i></div>
       <h2>Masuk</h2>
       <p>Pilih pengguna, lalu masukkan PIN. Berfungsi penuh offline.</p>
       {daftar.map(p => (

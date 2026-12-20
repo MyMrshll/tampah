@@ -38,7 +38,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
   padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
   display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.logo { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.logo { display: inline-flex; align-items: center; gap: 7px; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
 .logo i { color: #15803D; font-style: normal; }
 .status-sinkron { display: flex; align-items: center; gap: 8px; font-size: 12px;
   font-weight: 600; color: var(--muted); text-align: right; }
@@ -237,7 +237,7 @@ button.tile { cursor: pointer; font: inherit; }
 @media (min-width: 900px) { .bar-terapkan { left: auto; width: 380px; bottom: 20px; } }
 
 .auth { padding: calc(28px + env(safe-area-inset-top)) 18px 28px; max-width: 480px; margin: 0 auto; }
-.logo-besar { font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
+.logo-besar { display: flex; align-items: center; gap: 10px; font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
 .logo-besar i { color: #15803D; font-style: normal; }
 .titik-pin { display: flex; gap: 14px; justify-content: center; margin: 18px 0; }
 .titik-pin span { width: 16px; height: 16px; border-radius: 50%;
@@ -260,3 +260,6 @@ button.tile { cursor: pointer; font: inherit; }
   button { transition: none; }
   button:active:not(:disabled) { transform: none; }
 }
+
+.logo-mark { width: 26px; height: 26px; }
+.logo-mark-besar { width: 42px; height: 42px; }

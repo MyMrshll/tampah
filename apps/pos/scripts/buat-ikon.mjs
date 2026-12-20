@@ -52,13 +52,24 @@ function gambar(size, maskable) {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     let x = (i / N) * 512, y = (j / N) * 512;
     x = 256 + (x - 256) / skala; y = 256 + (y - 256) / skala;
-    let c = [20, 83, 45];
-    if (daun(x, y, 205, 225, 95, 58, -0.7)) c = [255, 255, 255];
-    if (daun(x, y, 325, 215, 95, 56, 0.55)) c = [245, 158, 11];
-    const dx = (x - 256) / 172, dy = (y - 292) / 148;
-    if (y >= 292 && dx * dx + dy * dy <= 1) c = [163, 230, 53];
-    const garis = Math.abs(y - (372 - 32 * ((x - 256) / 140) ** 2)) < 7 && x > 116 && x < 396 && y > 320;
-    if (garis) c = [90, 140, 40];
+    let c = [20, 83, 45]; // tile hijau tua
+    // Batang T krem: trapesium 216..296 di atas menyempit ke 230..282, y 245..400
+    if (y >= 245 && y <= 400) {
+      const t = (y - 245) / 155, kiri = 216 + 14 * t, kanan = 296 - 14 * t;
+      if (x >= kiri && x <= kanan) c = [250, 247, 240];
+    }
+    // Palang T lime: bibir tampah melengkung, x 96..416, tebal 55
+    if (x >= 96 && x <= 416) {
+      const lengkung = 27.5 * (1 - ((x - 256) / 160) ** 2);
+      if (y >= 150 + lengkung && y <= 205 + lengkung) {
+        c = [163, 230, 53];
+        // Garis anyaman vertikal, hijau tua 35%
+        if ([150, 256, 362].some((gx) => Math.abs(x - gx) < 7))
+          c = c.map((v, k) => Math.round(v * 0.65 + [20, 83, 45][k] * 0.35));
+      }
+    }
+    // Daun amber di titik temu
+    if (daun(x, y, 292, 208, 42, 26, -0.65)) c = [245, 158, 11];
     buf.set(c, (j * N + i) * 3);
   }
   const kecil = Buffer.alloc(size * size * 3);
