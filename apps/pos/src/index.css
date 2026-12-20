@@ -62,7 +62,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   height: 4px; border-radius: 0 0 4px 4px; background: var(--primary); }
 .nav-mark, .nav-kunci { display: none; }
 @media (min-width: 900px) {
-  .kerangka { display: grid; grid-template-columns: 104px 1fr; }
+  .kerangka { display: grid; grid-template-columns: 104px 1fr; grid-template-rows: auto 1fr; align-content: start; }
   .kepala { grid-column: 2; }
   .isi { grid-column: 2; padding-bottom: 24px; }
   /* Sidebar pill gelap melayang, ikon saja (referensi pengguna). */
@@ -246,7 +246,7 @@ button.tile { cursor: pointer; font: inherit; }
 .riwayat-shift pre { white-space: pre-wrap; font-size: 12px; font-family: inherit;
   background: var(--bg); border-radius: 12px; padding: 12px; }
 
-.harga { padding: 14px 14px 120px; max-width: 1100px; margin: 0 auto; }
+.harga { padding: 16px 16px 120px; max-width: 1100px; margin: 0 auto; }
 .harga .bento { margin-bottom: 14px; }
 .acuan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 12px; color: var(--muted); }
 .acuan strong { color: var(--ink); font-size: 14px; }
