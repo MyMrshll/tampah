@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { KATALOG } from './katalog';
 import { db, type Batch, type Susut } from './db';
 import { konsumsiFifo } from '@tampah/shared';
-import { Banner } from './ui';
+import { Banner, InputRupiah } from './ui';
 import { Boxes, PackageMinus, PackagePlus, TriangleAlert } from 'lucide-react';
 
 const rp = (n: number) => 'Rp' + Math.round(n).toLocaleString('id-ID');
@@ -128,8 +128,8 @@ export default function Stok() {
             </div>
             <div>
               <label className="label" htmlFor="stok-harga">Harga beli per {produk.satuan} (Rp)</label>
-              <input id="stok-harga" className="input" type="number" inputMode="numeric" value={hargaBeli}
-                onChange={e => setHargaBeli(e.target.value)} placeholder="mis. 60000" />
+              <InputRupiah id="stok-harga" value={hargaBeli}
+                onChange={setHargaBeli} placeholder="Rp60.000" />
             </div>
           </div>
           {totalBelanja > 0

@@ -53,3 +53,36 @@ export function KepalaSheet({ judul, onTutup }: { judul: ReactNode; onTutup: () 
     </>
   );
 }
+
+/** Input nominal Rupiah: tampil "Rp102.000" saat mengetik, nilai keluar digit mentah. */
+export function InputRupiah({ value, onChange, id, placeholder = 'Rp0', ariaLabel, className = 'input' }: {
+  value: string | number;
+  onChange: (digit: string) => void;
+  id?: string;
+  placeholder?: string;
+  ariaLabel?: string;
+  className?: string;
+}) {
+  const digit = String(value ?? '').replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  const tampil = digit === '' ? '' : rp(Number(digit));
+  return (
+    <input id={id} className={className} type="text" inputMode="numeric" autoComplete="off"
+      placeholder={placeholder} aria-label={ariaLabel} value={tampil}
+      onChange={e => {
+        const el = e.target;
+        const kursor = el.selectionStart ?? el.value.length;
+        const digitSebelum = el.value.slice(0, kursor).replace(/\D/g, '').length;
+        const baru = el.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+        onChange(baru);
+        requestAnimationFrame(() => {
+          const teks = baru === '' ? '' : rp(Number(baru));
+          let pos = teks.length, hitung = 0;
+          for (let i = 0; i < teks.length; i++) {
+            if (/\d/.test(teks[i])) hitung++;
+            if (hitung === digitSebelum) { pos = i + 1; break; }
+          }
+          try { el.setSelectionRange(pos, pos); } catch { /* abaikan */ }
+        });
+      }} />
+  );
+}

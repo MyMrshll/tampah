@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Minus, Plus, Search, ShoppingBasket, Trash2, X } from 'lucide-react';
 import { KATALOG, KATEGORI, type Produk } from './katalog';
 import { db, piutangPerPelanggan, shiftAktif, simpanTransaksi, type Shift, type Transaksi } from './db';
-import { Banner, KepalaSheet, rp } from './ui';
+import { Banner, InputRupiah, KepalaSheet, rp } from './ui';
 import type { Tab } from './App';
 import { tandaiSibuk } from './perbarui';
 
@@ -113,9 +113,8 @@ export default function Kasir({ onKeTab }: { onKeTab: (t: Tab) => void }) {
             {v === total ? 'Uang pas' : rp(v)}</button>)}
       </div>
       <label className="label" htmlFor="nominal-lain">Nominal lain (Rp)</label>
-      <input id="nominal-lain" className="input" type="number" inputMode="numeric"
-        placeholder="Ketik nominal diterima" value={dibayar || ''}
-        onChange={e => setDibayar(Number(e.target.value))} />
+      <InputRupiah id="nominal-lain" placeholder="Rp0" value={dibayar || ''}
+        onChange={d => setDibayar(Number(d))} />
       <span className="label">Kembalian</span>
       <div className={'total-besar ' + (dibayar >= total && total > 0 ? 'cukup' : 'kurang')}>
         {rp(Math.max(0, dibayar - total))}</div>

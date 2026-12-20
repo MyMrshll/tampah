@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { History, LockKeyhole, MessageCircle, Wallet } from 'lucide-react';
 import { db, shiftAktif, type KasGerak, type Shift as ShiftT, type Transaksi } from './db';
-import { Banner, Skeleton } from './ui';
+import { Banner, InputRupiah, Skeleton } from './ui';
 
 const rp = (n: number) => 'Rp' + Math.round(n).toLocaleString('id-ID');
 
@@ -135,8 +135,8 @@ export default function Shift() {
           <label className="label" htmlFor="shift-kasir">Nama kasir</label>
           <input id="shift-kasir" className="input" value={kasir} onChange={e => setKasir(e.target.value)} placeholder="mis. Sari" />
           <label className="label" htmlFor="shift-modal">Modal awal / uang kembalian (Rp)</label>
-          <input id="shift-modal" className="input" type="number" inputMode="numeric" value={modal}
-            onChange={e => setModal(e.target.value)} />
+          <InputRupiah id="shift-modal" placeholder="Rp100.000" value={modal}
+            onChange={setModal} />
           <button className="btn-utama lebar" disabled={!kasir.trim()} onClick={buka}>Buka shift</button>
         </article>
       </div>
@@ -175,8 +175,8 @@ export default function Shift() {
           <div className="form-dua">
             <div>
               <label className="label" htmlFor="kas-jumlah">Jumlah (Rp)</label>
-              <input id="kas-jumlah" className="input" type="number" inputMode="numeric" placeholder="mis. 20000"
-                value={jumlah} onChange={e => setJumlah(e.target.value)} />
+              <InputRupiah id="kas-jumlah" placeholder="Rp20.000"
+                value={jumlah} onChange={setJumlah} />
             </div>
             <div>
               <label className="label" htmlFor="kas-keterangan">Keterangan</label>
@@ -218,8 +218,8 @@ export default function Shift() {
             </div>
           </div>
           <label className="label" htmlFor="kas-dihitung">Hitung uang tunai di laci (Rp)</label>
-          <input id="kas-dihitung" className="input" type="number" inputMode="numeric" value={dihitung}
-            onChange={e => setDihitung(e.target.value)} />
+          <InputRupiah id="kas-dihitung" placeholder="Rp0" value={dihitung}
+            onChange={setDihitung} />
           <div className={`blok-selisih angka ${selisihHitung === null ? 'kosong' : selisihHitung === 0 ? 'pas' : 'beda'}`}
             aria-live="polite">
             <span>{selisihHitung === null ? 'Selisih vs seharusnya' : selisihHitung === 0 ? 'Selisih · pas' : 'Selisih · periksa'}</span>

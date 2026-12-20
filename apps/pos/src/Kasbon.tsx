@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { db, piutangPerPelanggan, shiftAktif } from './db';
 import { AlarmClock, MessageCircle, NotebookText, Phone, Plus, TriangleAlert, Users } from 'lucide-react';
-import { Banner, KepalaSheet } from './ui';
+import { Banner, InputRupiah, KepalaSheet } from './ui';
 
 const rp = (n: number) => 'Rp' + Math.round(n).toLocaleString('id-ID');
 type Baris = Awaited<ReturnType<typeof piutangPerPelanggan>>[number];
@@ -144,9 +144,9 @@ export default function Kasbon() {
           </div>}
           {p.piutang > 0 && <div className="pelunasan">
             <label className="label" htmlFor={`bayar-${p.id}`}>Pelunasan (Rp)</label>
-            <input id={`bayar-${p.id}`} className="input" type="number" inputMode="numeric"
-              placeholder="Bayar sebagian / penuh" value={bayar[p.id] ?? ''}
-              onChange={e => setBayar(b => ({ ...b, [p.id]: e.target.value }))} />
+            <InputRupiah id={`bayar-${p.id}`}
+              placeholder="Rp0" value={bayar[p.id] ?? ''}
+              onChange={d => setBayar(b => ({ ...b, [p.id]: d }))} />
             <div className="pelunasan-aksi">
               <button className="chip" onClick={() => setBayar(b => ({ ...b, [p.id]: String(p.piutang) }))}>
                 Penuh {rp(p.piutang)}</button>
@@ -168,8 +168,8 @@ export default function Kasbon() {
             <input id="pelanggan-telepon" className="input" type="tel" inputMode="tel"
               placeholder="08…" value={telepon} onChange={e => setTelepon(e.target.value)} />
             <label className="label" htmlFor="pelanggan-limit">Limit kasbon (Rp)</label>
-            <input id="pelanggan-limit" className="input" type="number" inputMode="numeric" value={limit}
-              onChange={e => setLimit(e.target.value)} />
+            <InputRupiah id="pelanggan-limit" placeholder="Rp100.000" value={limit}
+              onChange={setLimit} />
             <button className="btn-utama lebar" disabled={!nama.trim()} onClick={tambah}>
               Tambah pelanggan</button>
             <button className="btn-ghost lebar" onClick={() => setSheetTambah(false)}>Batal</button>

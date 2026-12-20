@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { KATALOG, type Produk } from './katalog';
 import { db } from './db';
-import { Banner, Skeleton } from './ui';
+import { Banner, InputRupiah, Skeleton } from './ui';
 
 // Acuan contoh pagi ini (nanti diisi pipeline AI Pasar + pembelian terakhir).
 // pasar: null = tidak ada acuan resmi (sayur daun) — ditampilkan apa adanya.
@@ -134,12 +134,12 @@ export default function HargaHariIni() {
           <span className="manual">
             <button aria-label={`Turunkan harga ${p.nama}`}
               onClick={() => putuskan(p.id, { harga: Math.max(langkah(p), (k?.harga ?? s) - langkah(p)), dasar: 'manual' })}>−</button>
-            <input className="input" type="number" inputMode="numeric" placeholder="Manual"
-              aria-label={`Harga manual ${p.nama}`}
+            <InputRupiah placeholder="Manual"
+              ariaLabel={`Harga manual ${p.nama}`}
               value={manual[p.id] ?? (k?.dasar === 'manual' ? k.harga : '')}
-              onChange={e => {
-                setManual(m => ({ ...m, [p.id]: e.target.value }));
-                const v = Number(e.target.value);
+              onChange={d => {
+                setManual(m => ({ ...m, [p.id]: d }));
+                const v = Number(d);
                 if (v > 0) putuskan(p.id, { harga: v, dasar: 'manual' });
               }} />
             <button aria-label={`Naikkan harga ${p.nama}`}
