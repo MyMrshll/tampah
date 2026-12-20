@@ -19,6 +19,7 @@ export async function sinkronkan(): Promise<{ terkirim: number; sisa: number }> 
     const hasil = await res.json() as { diterima: string[]; duplikat: string[] };
     const diakui = [...hasil.diterima, ...hasil.duplikat];
     await db.outbox.bulkDelete(diakui);
+    if (diakui.length) localStorage.setItem('tampah-sinkron-terakhir', new Date().toISOString());
     return { terkirim: diakui.length, sisa: await db.outbox.count() };
   } catch {
     return { terkirim: 0, sisa: await db.outbox.count() };

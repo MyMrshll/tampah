@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { db, piutangPerPelanggan, shiftAktif } from './db';
+import { BookOpenCheck, MessageCircle, Phone, Plus } from 'lucide-react';
+import { Banner, KepalaSheet } from './ui';
 
 const rp = (n: number) => 'Rp' + Math.round(n).toLocaleString('id-ID');
 type Baris = Awaited<ReturnType<typeof piutangPerPelanggan>>[number];
 
 export default function Kasbon() {
-  const [daftar, setDaftar] = useState<Baris[]>([]);
+  const [daftar, setDaftar] = useState<Baris[] | null>(null);
+  const [sheetTambah, setSheetTambah] = useState(false);
   const [nama, setNama] = useState('');
   const [telepon, setTelepon] = useState('');
   const [limit, setLimit] = useState('100000');
@@ -25,7 +28,7 @@ export default function Kasbon() {
         payload: p as unknown as Record<string, unknown>,
         dibuatPada: p.dibuatPada, urutanPerangkat: Date.now() });
     });
-    setNama(''); setTelepon(''); setPesan(`Pelanggan ${p.nama} ditambahkan, limit ${rp(p.limit)}.`); muat();
+    setNama(''); setTelepon(''); setSheetTambah(false); setPesan(`Pelanggan ${p.nama} ditambahkan, limit ${rp(p.limit)}.`); muat();
   }
 
   async function lunasi(p: Baris) {
@@ -46,42 +49,69 @@ export default function Kasbon() {
     setBayar(b => ({ ...b, [p.id]: '' })); muat();
   }
 
-  const total = daftar.reduce((a, p) => a + p.piutang, 0);
+  const terurut = [...(daftar ?? [])].sort((a, b) =>
+    Number(b.lewat) - Number(a.lewat) || b.umurHari - a.umurHari || b.piutang - a.piutang);
+  const total = terurut.reduce((a, p) => a + p.piutang, 0);
   return (
     <section className="panel">
-      <h2>📒 Kasbon pelanggan</h2>
-      <p className="angka">Total piutang berjalan: <strong>{rp(total)}</strong>
-        {daftar.some(p => p.lewat) && <> · <span style={{ color: 'var(--danger)' }}>
-          {daftar.filter(p => p.lewat).length} lewat 7 hari</span></>}</p>
-      {pesan && <div className="banner-sukses">{pesan}</div>}
-      {daftar.length === 0 && <p>Belum ada pelanggan. Tambahkan pelanggan tetap di bawah,
+      <div className="tile-kepala">
+        <h2><BookOpenCheck size={22} style={{ verticalAlign: -3 }} /> Kasbon pelanggan</h2>
+        <button className="btn-utama" onClick={() => setSheetTambah(true)}>
+          <Plus size={18} style={{ verticalAlign: -3 }} /> Pelanggan</button>
+      </div>
+      <p>Total piutang berjalan: <strong>{rp(total)}</strong>
+        {terurut.some(p => p.lewat) && <> · <span style={{ color: 'var(--danger-ink)', fontWeight: 700 }}>
+          {terurut.filter(p => p.lewat).length} lewat 7 hari</span></>}</p>
+      {pesan && <Banner onTutup={() => setPesan('')}>{pesan}</Banner>}
+      {daftar === null && <p className="memuat-teks">Memuat pelanggan…</p>}
+      {daftar !== null && daftar.length === 0 && <p>Belum ada pelanggan. Ketuk + Pelanggan,
         lalu mereka bisa dipilih saat pembayaran kasbon di kasir.</p>}
-      {daftar.map(p => (
+      {terurut.map(p => (
         <article key={p.id} className="tile" style={{ marginBottom: 10,
           outline: p.lewat ? '2px solid var(--danger)' : undefined }}>
           <div className="tile-kepala"><strong>{p.nama}</strong>
             <strong className="angka">{rp(p.piutang)}</strong></div>
-          <small className="angka">Limit {rp(p.limit)} · sisa limit {rp(Math.max(0, p.limit - p.piutang))}
-            {p.telepon ? ` · ${p.telepon}` : ''}
-            {p.piutang > 0 ? ` · kasbon tertua ${p.umurHari} hari${p.lewat ? ' ⚠️ lewat 7 hari' : ''}` : ' · lunas'}</small>
-          {p.piutang > 0 && <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-            <input className="input angka" type="number" inputMode="numeric"
-              placeholder="Bayar sebagian / penuh (Rp)" value={bayar[p.id] ?? ''}
+          <small>Limit {rp(p.limit)} · sisa limit {rp(Math.max(0, p.limit - p.piutang))}
+            {p.piutang > 0 ? ` · kasbon tertua ${p.umurHari} hari${p.lewat ? ' · lewat 7 hari' : ''}` : ' · lunas'}</small>
+          {p.telepon && <div>
+            <a className="tautan-kontak" href={`tel:${p.telepon}`}>
+              <Phone size={16} />&nbsp;{p.telepon}</a>
+            <a className="tautan-kontak" target="_blank" rel="noreferrer"
+              href={`https://wa.me/${p.telepon.replace(/\D/g, '').replace(/^0/, '62')}`}>
+              <MessageCircle size={16} />&nbsp;WhatsApp</a>
+          </div>}
+          {p.piutang > 0 && <div className="pelunasan">
+            <label className="label" htmlFor={`bayar-${p.id}`}>Pelunasan (Rp)</label>
+            <input id={`bayar-${p.id}`} className="input" type="number" inputMode="numeric"
+              placeholder="Bayar sebagian / penuh" value={bayar[p.id] ?? ''}
               onChange={e => setBayar(b => ({ ...b, [p.id]: e.target.value }))} />
-            <button className="chip" onClick={() => setBayar(b => ({ ...b, [p.id]: String(p.piutang) }))}>Penuh</button>
-            <button className="btn-tunai" disabled={!(Number(bayar[p.id]) > 0) || Number(bayar[p.id]) > p.piutang}
-              onClick={() => lunasi(p)}>Catat</button>
+            <div className="pelunasan-aksi">
+              <button className="chip" onClick={() => setBayar(b => ({ ...b, [p.id]: String(p.piutang) }))}>
+                Penuh {rp(p.piutang)}</button>
+              <button className="btn-utama" disabled={!(Number(bayar[p.id]) > 0) || Number(bayar[p.id]) > p.piutang}
+                onClick={() => lunasi(p)}>Catat pelunasan</button>
+            </div>
           </div>}
         </article>))}
-      <h3>Tambah pelanggan</h3>
-      <input className="input" placeholder="Nama pelanggan" value={nama}
-        onChange={e => setNama(e.target.value)} />
-      <input className="input" placeholder="Telepon (opsional)" value={telepon}
-        onChange={e => setTelepon(e.target.value)} style={{ marginTop: 8 }} />
-      <label className="label">Limit kasbon (Rp)</label>
-      <input className="input angka" type="number" inputMode="numeric" value={limit}
-        onChange={e => setLimit(e.target.value)} />
-      <button className="btn-kasbon lebar" disabled={!nama.trim()} onClick={tambah}>Tambah pelanggan</button>
+      {sheetTambah && (
+        <div className="sheet-latar" onClick={() => setSheetTambah(false)}>
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="Tambah pelanggan"
+            onClick={e => e.stopPropagation()}>
+            <KepalaSheet judul="Tambah pelanggan" onTutup={() => setSheetTambah(false)} />
+            <label className="label" htmlFor="pelanggan-nama">Nama pelanggan</label>
+            <input id="pelanggan-nama" className="input" placeholder="mis. Bu Aminah" value={nama}
+              onChange={e => setNama(e.target.value)} autoFocus />
+            <label className="label" htmlFor="pelanggan-telepon">Telepon (opsional)</label>
+            <input id="pelanggan-telepon" className="input" type="tel" inputMode="tel"
+              placeholder="08…" value={telepon} onChange={e => setTelepon(e.target.value)} />
+            <label className="label" htmlFor="pelanggan-limit">Limit kasbon (Rp)</label>
+            <input id="pelanggan-limit" className="input" type="number" inputMode="numeric" value={limit}
+              onChange={e => setLimit(e.target.value)} />
+            <button className="btn-utama lebar" disabled={!nama.trim()} onClick={tambah}>
+              Tambah pelanggan</button>
+            <button className="btn-ghost lebar" onClick={() => setSheetTambah(false)}>Batal</button>
+          </div>
+        </div>)}
     </section>
   );
 }

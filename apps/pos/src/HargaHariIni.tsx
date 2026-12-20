@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { KATALOG, type Produk } from './katalog';
 import { db } from './db';
+import { Banner, Skeleton } from './ui';
 
 // Acuan contoh pagi ini (nanti diisi pipeline AI Pasar + pembelian terakhir).
 // pasar: null = tidak ada acuan resmi (sayur daun) — ditampilkan apa adanya.
@@ -50,7 +51,7 @@ export default function HargaHariIni() {
   const [diterapkan, setDiterapkan] = useState<string | null>(null);
   const [audit, setAudit] = useState<{ nama: string; lama: number; baru: number; dasar: string; pada: string }[]>([]);
 
-  const [beliNyata, setBeliNyata] = useState<Record<string, number>>({});
+  const [beliNyata, setBeliNyata] = useState<Record<string, number> | null>(null);
   useEffect(() => { db.auditHarga.orderBy('pada').reverse().limit(8).toArray().then(setAudit); }, [diterapkan]);
   useEffect(() => { db.batch.orderBy('masukPada').toArray().then(rows => {
     const m: Record<string, number> = {};
@@ -59,7 +60,7 @@ export default function HargaHariIni() {
   }); }, []);
 
   const baris = useMemo(() => KATALOG.map(p => {
-    const a = { ...ACUAN[p.id], beli: beliNyata[p.id] ?? ACUAN[p.id].beli }; const s = saran(p, a);
+    const a = { ...ACUAN[p.id], beli: beliNyata?.[p.id] ?? ACUAN[p.id].beli }; const s = saran(p, a);
     return { p, a, s, berubah: s !== a.kemarin };
   }).sort((x, y) => Math.abs(y.s - y.a.kemarin) / y.a.kemarin - Math.abs(x.s - x.a.kemarin) / x.a.kemarin), [beliNyata]);
   const berubah = baris.filter(b => b.berubah);
@@ -100,6 +101,7 @@ export default function HargaHariIni() {
     setDiterapkan('Harga dikembalikan ke harga kemarin.');
   }
 
+
   const tile = ({ p, a, s }: typeof baris[number]) => {
     const k = keputusan[p.id];
     const pct = Math.round(((s - a.kemarin) / a.kemarin) * 100);
@@ -107,62 +109,78 @@ export default function HargaHariIni() {
       <article key={p.id} className="tile tile-lebar" style={k ? { outline: '3px solid var(--primary)' } : undefined}>
         <div className="tile-kepala">
           <strong>{p.ikon} {p.nama}</strong>
-          {pct !== 0 && <span className="lencana" style={{
-            background: pct > 0 ? '#FEE2E2' : '#DCFCE7', color: pct > 0 ? 'var(--danger)' : 'var(--primary)' }}>
+          {pct !== 0 && <span className={'lencana ' + (pct > 0 ? 'lencana-naik' : 'lencana-turun')}>
             {pct > 0 ? '▲' : '▼'} {Math.abs(pct)}%</span>}
         </div>
-        <div className="acuan angka">
+        <div className="acuan">
           <span>Kemarin<br /><strong>{rp(a.kemarin)}</strong></span>
-          <span>Beli terakhir<br /><strong>{rp(a.beli)}</strong></span>
+          <span>Beli terakhir{beliNyata?.[p.id] ? '' : ' (contoh)'}<br /><strong>{rp(a.beli)}</strong></span>
           <span>Acuan pasar<br /><strong>{a.pasar ? rp(a.pasar) : '—'}</strong></span>
         </div>
-        <small className="sumber">{a.sumber ?? 'Tidak ada acuan resmi — saran dari harga beli + margin'}</small>
+        <small>{a.sumber
+          ? <>{a.sumber} <span className="lencana lencana-contoh">contoh</span></>
+          : 'Tidak ada acuan resmi — saran dari harga beli + margin'}</small>
         <div className="saran-baris">
           <span className="label">Saran hari ini</span>
-          <strong className="angka" style={{ fontSize: 24 }}>{rp(k?.harga ?? s)}<small>/{p.satuan}</small></strong>
+          <strong className="saran-nilai">{rp(k?.harga ?? s)}<small>/{p.satuan}</small></strong>
         </div>
-        <div className="chip-baris">
-          <button className={'chip' + (k?.dasar === 'saran' ? ' aktif' : '')}
-            onClick={() => putuskan(p.id, { harga: s, dasar: 'saran' })}>Pakai saran</button>
-          <button className={'chip' + (k?.dasar === 'kemarin' ? ' aktif' : '')}
-            onClick={() => putuskan(p.id, { harga: a.kemarin, dasar: 'kemarin' })}>Tetap kemarin</button>
+        <div className="kontrol-harga">
+          <div className="kontrol-baris">
+            <button className={'chip' + (k?.dasar === 'saran' ? ' aktif' : '')}
+              aria-pressed={k?.dasar === 'saran'}
+              onClick={() => putuskan(p.id, { harga: s, dasar: 'saran' })}>Pakai saran</button>
+            <button className={'chip' + (k?.dasar === 'kemarin' ? ' aktif' : '')}
+              aria-pressed={k?.dasar === 'kemarin'}
+              onClick={() => putuskan(p.id, { harga: a.kemarin, dasar: 'kemarin' })}>Tetap kemarin</button>
+          </div>
           <span className="manual">
-            <button className="chip" onClick={() => {
-              const v = (k?.harga ?? s) - langkah(p); putuskan(p.id, { harga: v, dasar: 'manual' }); }}>−</button>
-            <input className="input angka" type="number" inputMode="numeric" placeholder="Manual"
-              value={manual[p.id] ?? ''} onChange={e => setManual(m => ({ ...m, [p.id]: e.target.value }))}
-              onBlur={e => { const v = Number(e.target.value); if (v > 0) putuskan(p.id, { harga: v, dasar: 'manual' }); }} />
-            <button className="chip" onClick={() => {
-              const v = (k?.harga ?? s) + langkah(p); putuskan(p.id, { harga: v, dasar: 'manual' }); }}>+</button>
+            <button aria-label={`Turunkan harga ${p.nama}`}
+              onClick={() => putuskan(p.id, { harga: Math.max(langkah(p), (k?.harga ?? s) - langkah(p)), dasar: 'manual' })}>−</button>
+            <input className="input" type="number" inputMode="numeric" placeholder="Manual"
+              aria-label={`Harga manual ${p.nama}`}
+              value={manual[p.id] ?? (k?.dasar === 'manual' ? k.harga : '')}
+              onChange={e => {
+                setManual(m => ({ ...m, [p.id]: e.target.value }));
+                const v = Number(e.target.value);
+                if (v > 0) putuskan(p.id, { harga: v, dasar: 'manual' });
+              }} />
+            <button aria-label={`Naikkan harga ${p.nama}`}
+              onClick={() => putuskan(p.id, { harga: (k?.harga ?? s) + langkah(p), dasar: 'manual' })}>+</button>
           </span>
         </div>
       </article>);
   };
 
+  if (beliNyata === null) return (
+    <section className="harga"><h2>Harga Hari Ini</h2><Skeleton jumlah={4} /></section>);
+
   return (
     <section className="harga">
       <div className="bento">
-        <article className="tile hero">
+        <article className="tile tile-hero">
           <span className="label terang">Harga Hari Ini</span>
-          <strong style={{ fontSize: 28 }}>{berubah.length} komoditas perlu keputusan</strong>
+          <strong className="nilai-hero">{berubah.length} komoditas perlu keputusan</strong>
           <span>{naik} disarankan naik · {berubah.length - naik} turun · {tetap.length} tetap</span>
-          <button className="btn-tunai" onClick={setujuiSemua}>✓ Setujui semua saran sekali ketuk</button>
+          <button className="btn-utama" style={{ background: '#fff', color: 'var(--primary)' }}
+            onClick={setujuiSemua}>✓ Setujui semua saran sekali ketuk</button>
           <small>Keputusan manual / tetap kemarin tidak ditimpa.</small>
         </article>
         <article className="tile">
-          <span className="label">Fetch acuan pasar</span>
-          <strong>05.40 WIB</strong>
-          <small>PIHPS Meulaboh segar · berita lokal 14 Des (basi, berlabel) · Bapanas belum tersambung</small>
+          <span className="label">Acuan pasar</span>
+          <strong className="nilai">Contoh</strong>
+          <small><span className="lencana lencana-contoh">contoh</span> AI Pasar belum tersambung —
+            acuan di bawah contoh statis (berita lokal 14 Des), bukan fetch segar.
+            Harga beli terakhir memakai pembelian nyata bila sudah dicatat.</small>
         </article>
         <article className="tile">
           <span className="label">Target margin</span>
-          <strong style={{ fontSize: 24 }}>{MARGIN * 100}%</strong>
+          <strong className="nilai">{MARGIN * 100}%</strong>
           <small>Saran = max(beli + margin, 95% acuan pasar), maks berubah ±30%</small>
         </article>
       </div>
 
-      {diterapkan && <div className="banner-sukses">{diterapkan}
-        <button className="chip" onClick={urungkan}>Urungkan</button></div>}
+      {diterapkan && <Banner onTutup={() => setDiterapkan(null)}>{diterapkan}{' '}
+        <button className="chip" onClick={urungkan}>Urungkan</button></Banner>}
 
       <div className="bento">{berubah.map(tile)}</div>
 
@@ -172,12 +190,19 @@ export default function HargaHariIni() {
 
       {audit.length > 0 && <>
         <h3>Riwayat perubahan harga</h3>
-        {audit.map((a, i) => <p key={i} className="angka"><small>
-          {new Date(a.pada).toLocaleString('id-ID')} · {a.nama}: {rp(a.lama)} → {rp(a.baru)} ({a.dasar})</small></p>)}
+        <article className="tile tile-lebar">
+          {audit.map((a, i) => (
+            <div key={i} className="baris-audit">
+              <span><strong>{a.nama}</strong> <small>({a.dasar})</small><br />
+                <small>{new Date(a.pada).toLocaleString('id-ID')}</small></span>
+              <span>{rp(a.lama)} → <strong>{rp(a.baru)}</strong></span>
+            </div>))}
+        </article>
       </>}
 
-      <button className="btn-tunai bar-terapkan" disabled={!Object.keys(keputusan).length} onClick={terapkan}>
-        Terapkan {Object.keys(keputusan).length} harga</button>
+      {Object.keys(keputusan).length > 0 &&
+        <button className="btn-utama bar-terapkan" onClick={terapkan}>
+          Terapkan {Object.keys(keputusan).length} harga</button>}
     </section>
   );
 }

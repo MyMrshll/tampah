@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BookOpenCheck, Clock3, Home, Lock, Package, ShoppingBasket, Sunrise } from 'lucide-react';
 import { db } from './db';
 import Kasir from './Kasir';
 import HargaHariIni from './HargaHariIni';
@@ -8,12 +9,15 @@ import Beranda from './Beranda';
 import Kasbon from './Kasbon';
 import { mulaiSinkronOtomatis } from './sinkron';
 import Auth, { type Sesi } from './Auth';
+import { PENANDA_UI } from './ui';
 
-// Kerangka awal: beranda pemilik bento (phone-first).
-// Layar kasir, Harga Hari Ini, dan modul lain menyusul sesuai PRD Bab 10.
+export type Tab = 'kasir' | 'harga' | 'stok' | 'shift' | 'kasbon' | 'beranda';
+
+// Kerangka: header ramping sticky, bottom navigation di HP, rail kiri ≥900px.
 export default function App() {
   const [antrean, setAntrean] = useState(0);
-  const [tab, setTab] = useState<'kasir' | 'harga' | 'stok' | 'shift' | 'kasbon' | 'beranda'>('kasir');
+  const [terakhir, setTerakhir] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>('kasir');
   const [online, setOnline] = useState(navigator.onLine);
   const [sesi, setSesi] = useState<Sesi | null>(() => {
     try { return JSON.parse(sessionStorage.getItem('tampah-sesi') ?? 'null'); }
@@ -23,9 +27,12 @@ export default function App() {
   function kunci() { sessionStorage.removeItem('tampah-sesi'); setSesi(null); setTab('kasir'); }
 
   useEffect(() => {
-    const hitung = () => db.outbox.count().then(setAntrean);
+    const hitung = () => {
+      db.outbox.count().then(setAntrean).catch(() => undefined);
+      setTerakhir(localStorage.getItem('tampah-sinkron-terakhir'));
+    };
     hitung();
-    const berhentiSinkron = mulaiSinkronOtomatis(setAntrean);
+    const berhentiSinkron = mulaiSinkronOtomatis(() => hitung());
     const id = setInterval(hitung, 5000);
     const ubah = () => setOnline(navigator.onLine);
     window.addEventListener('online', ubah);
@@ -36,23 +43,50 @@ export default function App() {
 
   if (!sesi) return <main><Auth onMasuk={masuk} /></main>;
   const owner = sesi.peran === 'owner';
+  const menu: { id: Tab; label: string; Ikon: typeof Home }[] = [
+    { id: 'kasir', label: 'Kasir', Ikon: ShoppingBasket },
+    ...(owner ? [{ id: 'harga' as Tab, label: 'Harga', Ikon: Sunrise }] : []),
+    { id: 'stok', label: 'Stok', Ikon: Package },
+    { id: 'shift', label: 'Shift', Ikon: Clock3 },
+    { id: 'kasbon', label: 'Kasbon', Ikon: BookOpenCheck },
+    ...(owner ? [{ id: 'beranda' as Tab, label: 'Beranda', Ikon: Home }] : []),
+  ];
+  const jamTerakhir = terakhir
+    ? new Date(terakhir).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+    : null;
+
   return (
-    <main>
-      <header style={{ padding: '16px 16px 0', display: 'flex', justifyContent: 'space-between' }}>
-        <strong style={{ fontSize: 22 }}>Tampah<span style={{ color: '#15803D' }}>.</span></strong>
-        <span className="angka">{online ? '● Online' : '● Offline'} · antrean {antrean}
-          {' '}· {sesi.nama} ({sesi.peran}){' '}
-          <button className="chip" onClick={kunci}>🔒 Kunci</button></span>
+    <main className="kerangka" data-ui={PENANDA_UI}>
+      <header className="kepala">
+        <span className="logo">Tampah<i>.</i></span>
+        <div className="status-sinkron">
+          <span className={'titik ' + (online ? 'online' : 'offline')} aria-hidden="true" />
+          <span>
+            {online ? 'Online' : 'Offline'} · antrean {antrean}
+            {jamTerakhir ? ` · terkirim ${jamTerakhir}` : ''}
+            <br />{sesi.nama} ({sesi.peran})
+          </span>
+          <button className="btn-kunci" onClick={kunci} aria-label="Kunci aplikasi">
+            <Lock size={16} /> Kunci
+          </button>
+        </div>
       </header>
-      <nav className="tab-baris">
-        <button className={'chip' + (tab === 'kasir' ? ' aktif' : '')} onClick={() => setTab('kasir')}>🧺 Kasir</button>
-        {owner && <button className={'chip' + (tab === 'harga' ? ' aktif' : '')} onClick={() => setTab('harga')}>🌅 Harga</button>}
-        <button className={'chip' + (tab === 'stok' ? ' aktif' : '')} onClick={() => setTab('stok')}>📦 Stok</button>
-        <button className={'chip' + (tab === 'shift' ? ' aktif' : '')} onClick={() => setTab('shift')}>🕐 Shift</button>
-        <button className={'chip' + (tab === 'kasbon' ? ' aktif' : '')} onClick={() => setTab('kasbon')}>📒 Kasbon</button>
-        {owner && <button className={'chip' + (tab === 'beranda' ? ' aktif' : '')} onClick={() => setTab('beranda')}>🏠 Beranda</button>}
+      <nav className="nav-bawah" aria-label="Navigasi utama">
+        {menu.map(({ id, label, Ikon }) => (
+          <button key={id} className={tab === id ? 'aktif' : ''}
+            aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+            <Ikon size={22} />{label}
+          </button>
+        ))}
       </nav>
-      {tab === 'kasir' ? <Kasir /> : tab === 'harga' && owner ? <HargaHariIni /> : tab === 'stok' ? <Stok /> : tab === 'shift' ? <Shift /> : tab === 'kasbon' ? <Kasbon /> : owner ? <Beranda /> : <Kasir />}
+      <div className="isi">
+        {tab === 'kasir' ? <Kasir onKeTab={setTab} />
+          : tab === 'harga' && owner ? <HargaHariIni />
+          : tab === 'stok' ? <Stok />
+          : tab === 'shift' ? <Shift />
+          : tab === 'kasbon' ? <Kasbon />
+          : owner ? <Beranda onKeTab={setTab} /> : <Kasir onKeTab={setTab} />}
+      </div>
     </main>
   );
 }
