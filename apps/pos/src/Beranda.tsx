@@ -107,13 +107,13 @@ export default function Beranda({ onKeTab }: { onKeTab: (t: Tab) => void }) {
           <span className="label">Penjualan 7 hari</span>
           {adaGrafik ? <>
             <div className="grafik" role="img"
-              aria-label={'Omzet 7 hari: ' + grafik.map(g => `${g.label} ${rp(g.ini)}`).join(', ')}>
+              aria-label={'Omzet 7 hari, pekan ini lalu pekan lalu: ' + grafik.map(g => `${g.label} ${rp(g.ini)} / ${rp(g.lalu)}`).join(', ')}>
               {grafik.map(g => (
                 <div key={g.label + g.ini} className="grafik-kolom">
                   <div className="grafik-pasangan">
-                    <div className="batang batang-lalu" title={`Pekan lalu ${rp(g.lalu)}`}
+                    <div className="batang batang-lalu"
                       style={{ height: `${Math.max(6, (g.lalu / maksGrafik) * 104)}px` }} />
-                    <div className="batang batang-ini" title={`${g.label} ${rp(g.ini)}`}
+                    <div className="batang batang-ini"
                       style={{ height: `${Math.max(6, (g.ini / maksGrafik) * 104)}px` }} />
                   </div>
                   <small>{g.label}</small>
@@ -121,8 +121,8 @@ export default function Beranda({ onKeTab }: { onKeTab: (t: Tab) => void }) {
               ))}
             </div>
             <div className="legenda">
-              <span><i style={{ background: 'var(--primary)' }} />Pekan ini</span>
-              <span><i style={{ background: 'repeating-linear-gradient(45deg,#B9C9BC 0 3px,#EDF3EE 3px 6px)' }} />Pekan lalu</span>
+              <span><i className="legenda-ini" />Pekan ini</span>
+              <span><i className="legenda-lalu" />Pekan lalu</span>
             </div>
           </> : <small>Belum ada penjualan tercatat 7 hari terakhir — grafik terisi dari transaksi nyata.</small>}
         </article>

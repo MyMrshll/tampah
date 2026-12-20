@@ -52,7 +52,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
 .nav-bawah button { flex: 1; display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 2px; background: transparent; color: var(--muted);
-  font-size: 11px; font-weight: 700; border-radius: 14px; padding: 6px 0; position: relative; }
+  font-size: 12px; font-weight: 700; border-radius: 14px; padding: 6px 0; position: relative; }
 .nav-bawah button.aktif { color: var(--primary); background: var(--primary-soft); }
 .nav-bawah button.aktif::before { content: ''; position: absolute; top: -7px; width: 28px;
   height: 4px; border-radius: 0 0 4px 4px; background: var(--primary); }
@@ -153,9 +153,9 @@ button.tile { cursor: pointer; font: inherit; }
 .kartu-produk .ikon { font-size: 30px; line-height: 1.15; }
 .kartu-produk .nama { font-weight: 700; font-size: 15px; }
 .kartu-produk .harga { color: var(--muted); font-size: 13px; }
-.pembeda { position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 800;
+.pembeda { position: absolute; top: 10px; right: 10px; font-size: 12px; font-weight: 800;
   background: var(--primary-soft); color: var(--primary); border-radius: 999px; padding: 3px 8px; }
-.label-habis { position: absolute; top: 10px; right: 10px; font-size: 11px; font-weight: 800;
+.label-habis { position: absolute; top: 10px; right: 10px; font-size: 12px; font-weight: 800;
   background: #FEE2E2; color: var(--danger-ink); border-radius: 999px; padding: 3px 8px; }
 .kosong-aksi { grid-column: span 2; text-align: center; padding: 28px 16px; color: var(--muted); }
 .bar-keranjang { position: fixed; left: 12px; right: 12px;
@@ -251,3 +251,12 @@ button.tile { cursor: pointer; font: inherit; }
 .pengguna-pilih { display: flex; align-items: center; gap: 12px; }
 .avatar-peran { width: 44px; height: 44px; border-radius: 50%; background: var(--primary-soft);
   color: var(--primary); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+
+.legenda-ini { background: var(--primary); }
+.legenda-lalu { background: repeating-linear-gradient(45deg, #B9C9BC 0 3px, #EDF3EE 3px 6px); }
+@media (min-width: 900px) { .kepala .logo { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+  button { transition: none; }
+  button:active:not(:disabled) { transform: none; }
+}

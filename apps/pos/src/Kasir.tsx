@@ -25,12 +25,13 @@ export default function Kasir({ onKeTab }: { onKeTab: (t: Tab) => void }) {
   const [pelanggan, setPelanggan] = useState<{ id: string; nama: string; piutang: number; limit: number } | null>(null);
   const [konfirmasiKasbon, setKonfirmasiKasbon] = useState(false);
   const [daftarPelanggan, setDaftarPelanggan] = useState<{ id: string; nama: string; piutang: number; limit: number }[]>([]);
-  useEffect(() => { piutangPerPelanggan().then(setDaftarPelanggan).catch(() => undefined); }, [layar]);
+  const [galatMuat, setGalatMuat] = useState('');
+  useEffect(() => { piutangPerPelanggan().then(setDaftarPelanggan).catch(() => setGalatMuat('Daftar pelanggan kasbon gagal dimuat dari perangkat.')); }, [layar]);
   const [toast, setToast] = useState<{ teks: string; urungkan?: () => void } | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
   const [hargaTerap, setHargaTerap] = useState<Record<string, number>>({});
   useEffect(() => { db.harga.toArray().then(rows =>
-    setHargaTerap(Object.fromEntries(rows.map(r => [r.produkId, r.harga])))).catch(() => undefined); }, []);
+    setHargaTerap(Object.fromEntries(rows.map(r => [r.produkId, r.harga])))).catch(() => setGalatMuat('Harga terapan gagal dimuat. Harga yang tampil bisa jadi harga katalog, periksa tab Harga.')); }, []);
   const katalog = KATALOG.map(p => ({ ...p, harga: hargaTerap[p.id] ?? p.harga }));
   const [shift, setShift] = useState<Shift | null | undefined>(undefined); // undefined = memuat
   useEffect(() => { shiftAktif().then(s => setShift(s ?? null)).catch(() => setShift(null)); }, []);
@@ -160,6 +161,7 @@ export default function Kasir({ onKeTab }: { onKeTab: (t: Tab) => void }) {
   return (
     <div className="kasir">
       <div className="kasir-kiri">
+        {galatMuat && <Banner jenis="error">{galatMuat}</Banner>}
         {shift === undefined && <p className="memuat-teks">Memuat shift…</p>}
         {shift === null && (
           <button className="banner banner-peringatan" style={{ width: '100%', textAlign: 'left' }}

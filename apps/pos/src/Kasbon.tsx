@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { db, piutangPerPelanggan, shiftAktif } from './db';
-import { BookOpenCheck, MessageCircle, Phone, Plus } from 'lucide-react';
+import { MessageCircle, Phone, Plus } from 'lucide-react';
 import { Banner, KepalaSheet } from './ui';
 
 const rp = (n: number) => 'Rp' + Math.round(n).toLocaleString('id-ID');
@@ -55,7 +55,7 @@ export default function Kasbon() {
   return (
     <section className="panel">
       <div className="tile-kepala">
-        <h2><BookOpenCheck size={22} style={{ verticalAlign: -3 }} /> Kasbon pelanggan</h2>
+        <h2>Kasbon pelanggan</h2>
         <button className="btn-utama" onClick={() => setSheetTambah(true)}>
           <Plus size={18} style={{ verticalAlign: -3 }} /> Pelanggan</button>
       </div>

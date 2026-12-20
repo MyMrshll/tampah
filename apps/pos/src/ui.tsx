@@ -34,7 +34,7 @@ export function Banner({ jenis = 'sukses', children, onTutup }: {
 /** Panah ↗ ala referensi — selalu tombol detail nyata, area sentuh 48px. */
 export function PanahDetail({ label }: { label: string }) {
   return (
-    <span className="panah-detail" aria-hidden="true" title={label}>
+    <span className="panah-detail" aria-hidden="true">
       <span><ArrowUpRight size={18} /></span>
     </span>
   );

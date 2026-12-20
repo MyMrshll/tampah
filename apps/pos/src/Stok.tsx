@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { KATALOG } from './katalog';
 import { db, type Batch, type Susut } from './db';
 import { konsumsiFifo } from '@tampah/shared';
-import { Package } from 'lucide-react';
 import { Banner } from './ui';
 
 const rp = (n: number) => 'Rp' + Math.round(n).toLocaleString('id-ID');
@@ -72,7 +71,7 @@ export default function Stok() {
 
   return (
     <section className="panel">
-      <h2><Package size={22} style={{ verticalAlign: -3 }} /> Pembelian &amp; stok FIFO</h2>
+      <h2>Pembelian &amp; stok FIFO</h2>
       {pesan && <Banner onTutup={() => setPesan('')}>{pesan}</Banner>}
       <label className="label" htmlFor="stok-komoditas">Komoditas</label>
       <select id="stok-komoditas" className="input" value={produkId} onChange={e => setProdukId(e.target.value)}>

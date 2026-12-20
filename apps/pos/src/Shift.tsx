@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { db, shiftAktif, type KasGerak, type Shift as ShiftT, type Transaksi } from './db';
-import { Clock3 } from 'lucide-react';
 import { Banner, Skeleton } from './ui';
 
 const rp = (n: number) => 'Rp' + Math.round(n).toLocaleString('id-ID');
@@ -95,7 +94,7 @@ export default function Shift() {
 
   if (!shift) return (
     <section className="panel">
-      <h2><Clock3 size={22} style={{ verticalAlign: -3 }} /> Buka shift</h2>
+      <h2>Buka shift</h2>
       {pesan && <Banner onTutup={() => setPesan('')}>{pesan}</Banner>}
       <label className="label" htmlFor="shift-kasir">Nama kasir</label>
       <input id="shift-kasir" className="input" value={kasir} onChange={e => setKasir(e.target.value)} placeholder="mis. Sari" />
@@ -108,7 +107,7 @@ export default function Shift() {
 
   return (
     <section className="panel">
-      <h2><Clock3 size={22} style={{ verticalAlign: -3 }} /> Shift {shift.kasir}</h2>
+      <h2>Shift {shift.kasir}</h2>
       {pesan && <Banner onTutup={() => setPesan('')}>{pesan}</Banner>}
       <p className="label">Dibuka {new Date(shift.dibukaPada).toLocaleString('id-ID')}</p>
       <div className="bento">
