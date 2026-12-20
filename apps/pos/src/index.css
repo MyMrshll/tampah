@@ -264,9 +264,40 @@ button.tile { cursor: pointer; font: inherit; }
   min-height: 60px; font-size: 17px; z-index: 20; box-shadow: var(--shadow); }
 @media (min-width: 900px) { .bar-terapkan { left: auto; width: 380px; bottom: 20px; } }
 
-.auth { padding: calc(28px + env(safe-area-inset-top)) 18px 28px; max-width: 480px; margin: 0 auto; }
-.logo-besar { display: flex; align-items: center; gap: 10px; font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
-.logo-besar i { color: #15803D; font-style: normal; }
+/* Login bento dua panel: HP header ringkas + form, layar lebar panel visual kiri. */
+.auth { padding: calc(18px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));
+  max-width: 560px; margin: 0 auto; }
+.auth-kartu { background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+  overflow: hidden; box-shadow: var(--shadow-lembut); }
+.auth-visual { color: #fff; padding: 22px 22px 18px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 78%, #15803D 100%); }
+.auth-merek { display: flex; align-items: center; gap: 14px; }
+.auth-mark { width: 56px; height: 56px; flex: 0 0 auto; }
+.auth-wordmark { font-size: 32px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+.auth-wordmark i { color: var(--accent-cash); font-style: normal; }
+.auth-tagline { margin: 3px 0 0; color: rgba(255,255,255,.85); font-weight: 600; font-size: 14px; }
+.auth-bento { display: none; }
+.auth-form { padding: 22px; }
+.auth-form h2 { margin-top: 0; }
+@media (min-width: 900px) {
+  .auth { max-width: 1040px; padding: 36px 24px; display: flex; align-items: center;
+    min-height: 100dvh; }
+  .auth-kartu { flex: 1; display: grid; grid-template-columns: 1.05fr 1fr;
+    box-shadow: var(--shadow); }
+  .auth-visual { padding: 40px 38px; display: flex; flex-direction: column; gap: 34px; }
+  .auth-merek { flex-direction: column; align-items: flex-start; gap: 18px; }
+  .auth-mark { width: 104px; height: 104px; }
+  .auth-wordmark { font-size: 44px; }
+  .auth-tagline { font-size: 16px; }
+  .auth-bento { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: auto; }
+  .auth-tile { border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 5px;
+    background: rgba(250,247,240,.10); border: 1px solid rgba(250,247,240,.22); }
+  .auth-tile-lebar { grid-column: span 2; }
+  .auth-tile svg { color: var(--accent-cash); }
+  .auth-tile strong { font-size: 16px; font-weight: 800; }
+  .auth-tile span { font-size: 13px; line-height: 1.45; color: rgba(255,255,255,.85); }
+  .auth-form { padding: 40px 38px; align-self: center; }
+}
 .titik-pin { display: flex; gap: 14px; justify-content: center; margin: 18px 0; }
 .titik-pin span { width: 16px; height: 16px; border-radius: 50%;
   border: 2px solid var(--primary); background: transparent; }
@@ -290,4 +321,3 @@ button.tile { cursor: pointer; font: inherit; }
 }
 
 .logo-mark { width: 26px; height: 26px; }
-.logo-mark-besar { width: 42px; height: 42px; }

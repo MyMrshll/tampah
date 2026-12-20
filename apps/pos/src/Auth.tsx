@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Crown, Delete, ShoppingBasket } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Crown, Delete, NotebookText, ShoppingBasket, Sunrise, WifiOff } from 'lucide-react';
 import { db, type Pengguna } from './db';
 import { Banner, Skeleton } from './ui';
 
@@ -82,6 +83,62 @@ function Keypad({ pin, setPin, onSelesai }: {
   );
 }
 
+// Mark T versi terang untuk panel hijau tua (batang krem agar kontras).
+function MarkT() {
+  return (
+    <svg className="auth-mark" viewBox="0 0 512 512" aria-hidden="true">
+      <path d="M96 150 Q256 205 416 150 L416 205 Q256 260 96 205 Z" fill="#A3E635" />
+      <path d="M150 168 L150 222 M256 182 L256 237 M362 168 L362 222"
+        stroke="#14532D" strokeWidth="14" strokeLinecap="round" opacity="0.35" />
+      <path d="M216 245 L296 245 L282 400 Q256 414 230 400 Z" fill="#FAF7F0" />
+      <path d="M256 245 C256 200 285 175 325 172 C322 212 298 240 256 245 Z" fill="#F59E0B" />
+    </svg>
+  );
+}
+
+// Panel visual bento: di layar lebar panel kiri, di HP header ringkas.
+function PanelVisual() {
+  return (
+    <aside className="auth-visual">
+      <div className="auth-merek">
+        <MarkT />
+        <div>
+          <div className="auth-wordmark">Tampah<i>.</i></div>
+          <p className="auth-tagline">Harga pagi, kasir rapi</p>
+        </div>
+      </div>
+      <div className="auth-bento">
+        <div className="auth-tile auth-tile-lebar">
+          <Sunrise size={24} aria-hidden="true" />
+          <strong>Harga pagi dari pasar</strong>
+          <span>Acuan harga harian, owner yang memutuskan.</span>
+        </div>
+        <div className="auth-tile">
+          <WifiOff size={24} aria-hidden="true" />
+          <strong>Offline-first</strong>
+          <span>Kasir tetap jalan tanpa sinyal.</span>
+        </div>
+        <div className="auth-tile">
+          <NotebookText size={24} aria-hidden="true" />
+          <strong>Kasbon tercatat</strong>
+          <span>Piutang pelanggan rapi per orang.</span>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+function Kerangka({ children }: { children: ReactNode }) {
+  return (
+    <section className="auth">
+      <div className="auth-kartu">
+        <PanelVisual />
+        <div className="auth-form">{children}</div>
+      </div>
+    </section>
+  );
+}
+
 export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
   const [daftar, setDaftar] = useState<Pengguna[] | null>(null);
   const [galat, setGalat] = useState('');
@@ -139,17 +196,15 @@ export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
   }
 
   if (daftar === null) return (
-    <section className="auth">
-      <div className="logo-besar"><img src="/icon.svg" alt="" className="logo-mark-besar" />Tampah<i>.</i></div>
+    <Kerangka>
       <p className="memuat-teks">Memuat pengguna…</p>
       <Skeleton jumlah={2} />
       {galat && <Banner jenis="error">{galat}
         <button className="chip" onClick={muat}>Coba lagi</button></Banner>}
-    </section>);
+    </Kerangka>);
 
   if (daftar.length === 0) return (
-    <section className="auth">
-      <div className="logo-besar"><img src="/icon.svg" alt="" className="logo-mark-besar" />Tampah<i>.</i></div>
+    <Kerangka>
       <h2>Selamat datang</h2>
       <p>Buat akun owner dulu. PIN dipakai masuk offline di perangkat ini —
         kasir tidak bisa membuka Harga Hari Ini dan laporan owner.</p>
@@ -181,11 +236,10 @@ export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
       <button className="btn-utama lebar"
         disabled={!namaOwner.trim() || pinOwner.length < 4 || pinOwner !== pinOwnerUlang}
         onClick={setup}>Buat akun &amp; masuk</button>
-    </section>);
+    </Kerangka>);
 
   return (
-    <section className="auth">
-      <div className="logo-besar"><img src="/icon.svg" alt="" className="logo-mark-besar" />Tampah<i>.</i></div>
+    <Kerangka>
       <h2>Masuk</h2>
       <p>Pilih pengguna, lalu masukkan PIN. Berfungsi penuh offline.</p>
       {daftar.map(p => (
@@ -205,5 +259,5 @@ export default function Auth({ onMasuk }: { onMasuk: (s: Sesi) => void }) {
           : salah > 0 && <Banner jenis="error">PIN salah ({salah}×). Coba lagi.</Banner>}
         <Keypad pin={pin} setPin={setPin} onSelesai={masuk} />
       </>}
-    </section>);
+    </Kerangka>);
 }
