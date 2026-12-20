@@ -84,8 +84,8 @@ function gambar(size, maskable) {
   return png(size, kecil);
 }
 
-writeFileSync(join(keluar, 'icon-192.png'), gambar(192, false));
-writeFileSync(join(keluar, 'icon-512.png'), gambar(512, false));
-writeFileSync(join(keluar, 'icon-maskable-512.png'), gambar(512, true));
-writeFileSync(join(keluar, 'apple-touch-icon.png'), gambar(180, false));
+writeFileSync(join(keluar, 'icon-192-v2.png'), gambar(192, false));
+writeFileSync(join(keluar, 'icon-512-v2.png'), gambar(512, false));
+writeFileSync(join(keluar, 'icon-maskable-512-v2.png'), gambar(512, true));
+writeFileSync(join(keluar, 'apple-touch-icon-v2.png'), gambar(180, false));
 console.log('ikon PWA dibuat');

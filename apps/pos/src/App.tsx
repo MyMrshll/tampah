@@ -72,12 +72,16 @@ export default function App() {
         </div>
       </header>
       <nav className="nav-bawah" aria-label="Navigasi utama">
+        <img src="/icon.svg" alt="Tampah" className="nav-mark" />
         {menu.map(({ id, label, Ikon }) => (
-          <button key={id} className={tab === id ? 'aktif' : ''}
+          <button key={id} className={tab === id ? 'aktif' : ''} title={label} aria-label={label}
             aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
-            <Ikon size={22} />{label}
+            <Ikon size={22} /><span className="nav-label">{label}</span>
           </button>
         ))}
+        <button className="nav-kunci" onClick={kunci} title="Kunci aplikasi" aria-label="Kunci aplikasi">
+          <Lock size={22} />
+        </button>
       </nav>
       <div className="isi">
         {tab === 'kasir' ? <Kasir onKeTab={setTab} />

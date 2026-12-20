@@ -7,7 +7,7 @@ dist
 .DS_Store
 coverage
 *.tsbuildinfo
-apps/pos/public/icon-192.png
-apps/pos/public/icon-512.png
-apps/pos/public/icon-maskable-512.png
-apps/pos/public/apple-touch-icon.png
+apps/pos/public/icon-192-v2.png
+apps/pos/public/icon-512-v2.png
+apps/pos/public/icon-maskable-512-v2.png
+apps/pos/public/apple-touch-icon-v2.png
