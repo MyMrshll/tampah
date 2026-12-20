@@ -4,6 +4,7 @@ import { KATALOG, KATEGORI, type Produk } from './katalog';
 import { db, piutangPerPelanggan, shiftAktif, simpanTransaksi, type Shift, type Transaksi } from './db';
 import { Banner, KepalaSheet, rp } from './ui';
 import type { Tab } from './App';
+import { tandaiSibuk } from './perbarui';
 
 interface Baris { produk: Produk; qty: number; subtotal: number }
 const bulat100 = (n: number) => Math.round(n / 100) * 100;
@@ -41,6 +42,7 @@ export default function Kasir({ onKeTab }: { onKeTab: (t: Tab) => void }) {
     (cari ? p.nama.toLowerCase().includes(cari.toLowerCase())
           : kategori === 'Sering dibeli' ? p.sering : p.kategori === kategori)), [cari, kategori, hargaTerap]);
 
+  useEffect(() => { tandaiSibuk(keranjang.length > 0 || parkir.length > 0 || layar === 'tunai' || layar === 'kasbon'); return () => tandaiSibuk(false); }, [keranjang, parkir, layar]);
   const subtotal = keranjang.reduce((a, b) => a + b.subtotal, 0);
   const total = bulat100(subtotal);
 
