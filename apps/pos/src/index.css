@@ -90,7 +90,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 78%, #15803D 100%); }
 .tile-hero small, .tile-hero .label { color: rgba(255,255,255,.82); }
 .tile-lebar { grid-column: span 2; }
-.tile.terpilih { outline: 3px solid var(--primary); }
+.tile.terpilih { outline: 3px solid var(--primary); background: #F4FAF5; }
 .tile .label { margin: 0; }
 .tile .nilai { font-size: 26px; font-weight: 800; letter-spacing: -.01em; }
 .tile .nilai-hero { font-size: 38px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
@@ -104,7 +104,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 button.tile { cursor: pointer; font: inherit; }
 .lencana { padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; white-space: nowrap; }
 .lencana-naik { background: #FEE2E2; color: var(--danger-ink); }
-.lencana-turun { background: var(--primary-soft); color: var(--primary); }
+.lencana-turun { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
 .lencana-contoh { background: var(--warning-soft); color: #92400E; }
 .lencana-umur-tua { background: var(--warning-soft); color: #92400E; }
 .lencana-umur-busuk { background: #FEE2E2; color: var(--danger-ink); }

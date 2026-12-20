@@ -114,14 +114,12 @@ export default function HargaHariIni() {
         </div>
         <div className="acuan">
           <span>Kemarin<br /><strong>{rp(a.kemarin)}</strong></span>
-          <span>Beli terakhir{beliNyata?.[p.id] ? '' : ' (contoh)'}<br /><strong>{rp(a.beli)}</strong></span>
+          <span>Beli{beliNyata?.[p.id] ? ' terakhir' : ' (contoh)'}<br /><strong>{rp(a.beli)}</strong></span>
           <span>Acuan pasar<br /><strong>{a.pasar ? rp(a.pasar) : '—'}</strong></span>
         </div>
-        <small>{a.sumber
-          ? <>{a.sumber} <span className="lencana lencana-contoh">contoh</span></>
-          : 'Tidak ada acuan resmi — saran dari harga beli + margin'}</small>
+        {a.sumber && <small>{a.sumber} <span className="lencana lencana-contoh">contoh</span></small>}
         <div className="saran-baris">
-          <span className="label">Saran hari ini</span>
+          <span className="label">{k ? (k.dasar === 'saran' ? 'Dipilih: saran' : k.dasar === 'kemarin' ? 'Dipilih: tetap kemarin' : 'Dipilih: manual') : 'Saran hari ini'}</span>
           <strong className="saran-nilai">{rp(k?.harga ?? s)}<small>/{p.satuan}</small></strong>
         </div>
         <div className="kontrol-harga">
@@ -170,7 +168,9 @@ export default function HargaHariIni() {
           <strong className="nilai">Contoh</strong>
           <small><span className="lencana lencana-contoh">contoh</span> AI Pasar belum tersambung —
             acuan di bawah contoh statis (berita lokal 14 Des), bukan fetch segar.
-            Harga beli terakhir memakai pembelian nyata bila sudah dicatat.</small>
+            Harga beli terakhir memakai pembelian nyata bila sudah dicatat.
+            {' '}{baris.filter(b => b.a.pasar).length} komoditas beracuan pasar,{' '}
+            {baris.filter(b => !b.a.pasar).length} tanpa acuan resmi (saran dari beli + margin).</small>
         </article>
         <article className="tile">
           <span className="label">Target margin</span>
